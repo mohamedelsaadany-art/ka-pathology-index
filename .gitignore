@@ -1,0 +1,13 @@
+node_modules/
+site/dist/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db
+data/raw/*.checkpoint.json
+*.log
+.vscode/
+/data/
+.env
+*.tsbuildinfo
