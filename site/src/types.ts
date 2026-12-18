@@ -103,8 +103,10 @@ export interface CatalogStats {
 }
 
 export interface SourceLink {
+  platform: 'youtube' | 'telegram' | 'book' | 'audio';
   label: string;
   handle: string;
+  cta: string;
   url: string;
   description: string;
 }

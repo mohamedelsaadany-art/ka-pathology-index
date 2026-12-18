@@ -14,7 +14,7 @@
 | Books, Q&A Sheets & PDFs | **234** |
 | Practical Slides, Jars & Drills | **93** |
 | Revisions & Exam Night Videos | **77** |
-| Board Photos | **95** |
+| Board Photos | **96** |
 | Voice Notes & Audio Records | **242** |
 
 ## Browse by Track (Markdown)
@@ -29,11 +29,11 @@
 
 ## Official Sources
 
-- **[@generalpatheman](https://t.me/generalpatheman)** (`@generalpatheman`) — Main public channel: 2nd & 3rd KA General & Systemic Pathology lectures, books, boards, practicals & revisions.
-- **[@systmic198](https://t.me/systmic198)** (`@systmic198`) — Systemic Pathology KA 198 group: orientation videos, live Zoom revisions & course files.
-- **[YouTube Channel](https://youtube.com/@basicpathologydr.emankhali3617)** (`SYMPHONY OF PINK AND PURPLE`) — Dr. Eman Khaled's official YouTube channel containing all playlists and lecture recordings.
-- **[@emanbook](https://t.me/emanbook)** (`@emanbook`) — Sister channel hosting Dr. Eman's Systemic Pathology books & Q&A PDFs.
-- **[@pathrecord](https://t.me/pathrecord)** (`@pathrecord`) — Sister channel hosting Exam Night revision audio recordings.
+- **[YouTube: Symphony of Pink & Purple](https://youtube.com/@basicpathologydr.emankhali3617)** (`Dr. Eman Khaled's Official Channel`) — All 16 organized lecture playlists, crash courses, practicals, and exam-night revisions.
+- **[Main Pathology Channel](https://t.me/generalpatheman)** (`2nd & 3rd Year · General & Systemic`) — Official channel for lecture links, boards, practicals, books, and announcements.
+- **[Systemic Pathology Group](https://t.me/systmic198)** (`3rd Year · Kasr Al-Ainy 198`) — Orientation videos, live Zoom revisions, and 3rd-year course files.
+- **[Dr. Eman's Pathology Books](https://t.me/emanbook)** (`Systemic Textbooks & Q&A PDFs`) — Download Dr. Eman's official Systemic Pathology Books (Parts 1–3) & Q&A PDFs.
+- **[Exam Night Audio Revisions](https://t.me/pathrecord)** (`Quick Voice Revision Records`) — Audio revision recordings for fast listening before exams.
 
 ## Privacy & Content Notes
 

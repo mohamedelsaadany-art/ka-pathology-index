@@ -24,23 +24,23 @@ export function useIsMobile(breakpoint = 768): boolean {
 }
 
 export const TYPE_LABELS: Record<ResourceType, string> = {
-  youtube: 'YouTube',
-  playlist: 'Playlist',
-  pdf: 'PDF / File',
+  youtube: 'YouTube Video',
+  playlist: 'YouTube Playlist',
+  pdf: 'PDF File',
   book: 'Book / Notes',
   practical: 'Practical',
   slides: 'Slides',
   jars: 'Jars (Gross)',
-  board: 'Board',
+  board: 'Whiteboard',
   voice: 'Voice Note',
-  video: 'TG Video',
+  video: 'Telegram Video',
   photo: 'Photo',
   revision: 'Revision',
   exam_night: 'Exam Night',
   orientation: 'Orientation',
-  qa: 'Q&A',
-  announcement: 'Notice',
-  link: 'Link',
+  qa: 'Q&A Sheet',
+  announcement: 'Guide / Notice',
+  link: 'Resource Link',
 };
 
 export const FILTER_GROUPS: { id: string; label: string; types?: ResourceType[] }[] = [
@@ -49,9 +49,9 @@ export const FILTER_GROUPS: { id: string; label: string; types?: ResourceType[] 
   { id: 'playlists', label: 'Playlists', types: ['playlist'] },
   { id: 'books', label: 'Books & PDFs', types: ['pdf', 'book'] },
   { id: 'practical', label: 'Practical', types: ['practical', 'slides', 'jars'] },
-  { id: 'boards', label: 'Boards & Photos', types: ['board', 'photo'] },
+  { id: 'boards', label: 'Whiteboards', types: ['board', 'photo'] },
   { id: 'voice', label: 'Voice Notes', types: ['voice'] },
-  { id: 'qa', label: 'Q&A & Info', types: ['qa', 'orientation', 'announcement', 'link'] },
+  { id: 'info', label: 'Guides', types: ['orientation', 'announcement', 'link'] },
 ];
 
 export function formatShortDate(iso: string): string {
@@ -79,14 +79,18 @@ export function isYouTubeUrl(url: string): boolean {
   return /youtu\.be\/|youtube\.com\//i.test(url);
 }
 
+export function sourceNameForChannel(channel: string): string {
+  return channel === 'generalpatheman' ? 'Main Channel' : 'Systemic 198 Group';
+}
+
 export function actionLabelForUrl(url: string, type: ResourceType): string {
-  if (type === 'playlist') return 'Open Playlist';
-  if (isYouTubeUrl(url)) return 'Watch Video';
-  if (type === 'book' || type === 'pdf') return 'Open File';
-  if (type === 'voice') return 'Listen on TG';
-  if (type === 'board' || type === 'photo') return 'View Board';
-  if (/t\.me\//i.test(url)) return 'Open on TG';
-  return 'Open Link';
+  if (type === 'playlist') return 'Open YouTube Playlist';
+  if (isYouTubeUrl(url)) return 'Watch on YouTube';
+  if (type === 'book' || type === 'pdf') return 'Get PDF in Telegram';
+  if (type === 'voice') return 'Listen in Telegram';
+  if (type === 'board' || type === 'photo') return 'View Whiteboard';
+  if (/t\.me\//i.test(url)) return 'Open in Telegram';
+  return 'Open Resource';
 }
 
 export function badgeClass(type: ResourceType): string {
@@ -112,25 +116,6 @@ export function badgeClass(type: ResourceType): string {
       return 'badge badge-revision';
     default:
       return 'badge badge-telegram';
-  }
-}
-
-export function loadProgress(): Set<string> {
-  try {
-    const raw = localStorage.getItem('ka_path_studied_v1');
-    if (!raw) return new Set();
-    const arr = JSON.parse(raw);
-    return Array.isArray(arr) ? new Set(arr) : new Set();
-  } catch {
-    return new Set();
-  }
-}
-
-export function saveProgress(set: Set<string>): void {
-  try {
-    localStorage.setItem('ka_path_studied_v1', JSON.stringify(Array.from(set)));
-  } catch {
-    // ignore storage errors
   }
 }
 

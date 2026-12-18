@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ExternalLink, Search, X } from 'lucide-react';
 import type { ResourceItem } from '../types';
-import { TYPE_LABELS, badgeClass, hasArabic } from '../utils';
+import { TYPE_LABELS, badgeClass, hasArabic, sourceNameForChannel } from '../utils';
 
 interface CommandSearchProps {
   open: boolean;
@@ -164,7 +164,7 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
                       <span className={badgeClass(it.type)} style={{ marginRight: 6 }}>
                         {TYPE_LABELS[it.type]}
                       </span>
-                      <span className="mono">#{it.source_id}</span> · {it.section}
+                      <span className="mono">{sourceNameForChannel(it.source_channel)} #{it.source_id}</span> · {it.section}
                       {it.duration ? ` · ${it.duration}` : ''}
                       {it.file_size ? ` · ${it.file_size}` : ''}
                     </div>

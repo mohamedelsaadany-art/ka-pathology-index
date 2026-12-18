@@ -96,13 +96,60 @@ def extract_yt_pl(url: str) -> str | None:
     return None
 
 
-def clean_doc_title(name: str) -> str:
+EMANBOOK_TITLES: dict[str, tuple[str, str]] = {
+    "46": ("Dr. Eman's Systemic Pathology Book — Part 1 (2027)", "Official 2027 edition of Systemic Pathology textbook, Part 1."),
+    "47": ("Dr. Eman's Systemic Pathology Book — Part 2 (2027)", "Official 2027 edition of Systemic Pathology textbook, Part 2."),
+    "48": ("Dr. Eman's Systemic Pathology Book — Part 3 (2027)", "Official 2027 edition of Systemic Pathology textbook, Part 3."),
+    "43": ("Systemic Pathology Q&A — Respiratory System", "Dedicated Q&A PDF for Respiratory Pathology from Dr. Eman's books channel."),
+    "30": ("Dr. Eman's Systemic Pathology Book (2025/26)", "Main Systemic Pathology textbook link from Dr. Eman's books channel."),
+    "34": ("Dr. Eman's Systemic Pathology Book (2025/26)", "Systemic Pathology textbook post from Dr. Eman's books channel."),
+    "42": ("Dr. Eman's Systemic Pathology Book & Files (2025/26)", "Systemic Pathology book files from Dr. Eman's books channel."),
+}
+
+DOC_TITLE_OVERRIDES: dict[str, str] = {
+    "img 20261218 060338 913.jpg": "Sites of Lesions in Intestine — Summary Sheet",
+    "practical book updated with revision and cases,eman khaled,3rd ka.pdf": "3rd Year Practical Pathology Book (Updated with Revision & Cases)",
+    "symphony pink purple general pathology book part 1 ipr .pdf": "Symphony of Pink & Purple — General Pathology Book Part 1 (Print)",
+    "symphony of pink & purple general pathology book part 1.pdf": "Symphony of Pink & Purple — General Pathology Book Part 1",
+    "symphony of pink & purple general pathology 2.pdf": "Symphony of Pink & Purple — General Pathology Book Part 2",
+    "systemic book part 1 colored.pdf": "Systemic Pathology Book — Part 1 (Colored)",
+    "ststemic book part 2.colored.pdf": "Systemic Pathology Book — Part 2 (Colored)",
+    "general pathology, eman khaled.pdf": "General Pathology Textbook — Dr. Eman Khaled",
+    "practical general pathology, 2nd ka, eman khaled1 1 compressed 1.pdf": "2nd Year Practical General Pathology Book (Compressed)",
+    "practical general pathology, 2nd ka, eman khaled(1)(1).pdf": "2nd Year Practical General Pathology Book (Full Edition)",
+    "practical general pathology, 2nd ka, eman khaled(1).pdf": "2nd Year Practical General Pathology Book",
+    "all main lectures whiteboards, dr. eman khaled.pdf": "All Main Lecture Whiteboards (Compiled PDF)",
+    "patho 310 mcq py v3.0.pdf": "Pathology 310 Past-Year MCQs — Version 3.0",
+    "patho 310 mcq py v2.0.pdf": "Pathology 310 Past-Year MCQs — Version 2.0",
+    "pathology 208 mcq by abolmagd.pdf": "Module 208 Pathology MCQs (by Abolmagd)",
+    "important for mcq dr.eman.pdf": "Important MCQ Points — Dr. Eman Khaled (Compiled)",
+    "points for mcq.pdf": "High-Yield Points for MCQs",
+    "pathology revision notes final.pdf": "General Pathology Final Revision Notes (MCQ Points)",
+    "microscopic slides,2nd ka, eman khaled.pdf": "2nd Year Microscopic Slides Atlas — Dr. Eman Khaled",
+    "resp and git histopathology practical.pdf": "Respiratory & GIT Histopathology Practical Notes",
+    "visual aid diagramatic pathology sereies,git.pdf": "Visual Aid Diagrammatic Pathology — GIT Series",
+}
+
+
+def human_channel_name(channel: str) -> str:
+    return "Main Pathology Channel" if channel == "generalpatheman" else "Systemic 198 Group"
+
+
+def clean_doc_title(name: str, caption: str = "") -> str:
     if not name:
-        return "Attached Document"
+        return "Course Document"
+    raw_low = re.sub(r"\s+", " ", name.strip().lower().replace("_", " "))
+    if raw_low in DOC_TITLE_OVERRIDES:
+        return DOC_TITLE_OVERRIDES[raw_low]
+    # Generic camera filename like IMG_1234.jpg -> prefer caption!
+    if re.match(r"^(?:img|photo|dsc|202\d{5})[\s_-]*\d+", raw_low) and caption:
+        return caption[:80].strip()
     t = name.strip()
-    t = re.sub(r"[_]+", " ", t)
-    t = re.sub(r"\s+", " ", t)
-    return t
+    t = re.sub(r"\.(?:pdf|pptx|ppt|docx|doc|jpg|jpeg|png)$", "", t, flags=re.IGNORECASE)
+    t = re.sub(r"(\s*\(\d+\))+$", "", t)
+    t = re.sub(r"[_,]+", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    return t or "Course Document"
 
 
 PHONE_LATIN_RE = re.compile(r"(?:\+?20[\s-]?)?01[0125](?:[\s-]?\d){8}\b")
@@ -578,7 +625,7 @@ def main() -> None:
         cohort = infer_cohort(title, src.get("date", ""))
         note = f"Official YouTube playlist by {pl.get('author_name') or 'Dr. Eman Khaled'} containing {len(vids)} ordered lectures" + (f" ({dur_str})." if dur_str else ".")
         if srcs:
-            note += f" Shared in @{src['channel']} #{src['id']}."
+            note += f" Shared in {human_channel_name(src['channel'])} (#{src['id']})."
         push_item(
             {
                 "id": f"pl-{pl_id}",
@@ -600,7 +647,7 @@ def main() -> None:
                 "playlist_id": pl_id,
                 "playlist_videos": vids,
                 "related_links": [
-                    {"label": f"TG Post #{src['id']}", "url": src["url"], "type": "link"}
+                    {"label": "Original Telegram Post", "url": src["url"], "type": "link"}
                 ],
                 "duplicate_ids": [s["id"] for s in srcs if s["channel"] == src["channel"] and s["id"] != src["id"]][:8],
             }
@@ -665,7 +712,7 @@ def main() -> None:
                     break
         src_snip = compact_snippet(src.get("text", ""), 150)
         if src_snip and len(src_snip) > 6 and "310 Systemic" not in src_snip and "Pinned post for all" not in src_snip and "Systemic pathology play list" not in src_snip:
-            note_parts.append(f"From @{src['channel']} #{src['id']}: {src_snip}")
+            note_parts.append(f"From {human_channel_name(src['channel'])} (#{src['id']}): {src_snip}")
         elif not note_parts:
             ch_label = "Dr. Eman Khaled (SYMPHONY OF PINK AND PURPLE)" if "eman" in (v.get("author_name") or "").lower() else (v.get("author_name") or "YouTube")
             note_parts.append(f"Lecture video on {ch_label}.")
@@ -676,7 +723,7 @@ def main() -> None:
         for s in srcs:
             if s["channel"] != src["channel"] or (s["id"] != src["id"] and len(rel) < 4 and s.get("media_type") != "service"):
                 if not any(c["url"] == s["url"] for c in rel) and len(rel) < 4:
-                    rel.append({"label": f"@{s['channel'] == 'generalpatheman' and 'GP' or 'SY'} #{s['id']}", "url": s["url"], "type": "link"})
+                    rel.append({"label": f"{human_channel_name(s['channel'])} #{s['id']}", "url": s["url"], "type": "link"})
 
         push_item(
             {
@@ -800,25 +847,25 @@ def main() -> None:
         other_ch_dups = [x for x in group_sorted[1:] if x["channel"] != ch]
 
         if is_audio_doc:
-            display_title = cap[:85] if cap else f"Audio Recording ({ch == 'generalpatheman' and 'GP' or 'SY'} #{m['id']})"
+            display_title = cap[:85] if cap else f"Dr. Eman Audio Recording ({human_channel_name(ch)} #{m['id']})"
             mod_id, rtype, sec_title = classify_text_to_module(display_title + " " + cap, is_doc=False, is_voice=True)
             if mod_id == "schedules-notices":
                 mod_id, rtype, sec_title = "voice-notes", "voice", "Lecture & Revision Audio Recordings"
-            ctx = cap if cap else f"Audio recording posted on @{ch} (#{m['id']}). Open on Telegram to listen."
+            ctx = cap if cap else f"Audio recording in {human_channel_name(ch)} (post #{m['id']}). Open in Telegram to listen."
         else:
-            display_title = clean_doc_title(raw_dtitle)
-            mod_id, rtype, sec_title = classify_text_to_module(f"{display_title} {cap}", is_doc=True)
+            display_title = clean_doc_title(raw_dtitle, cap)
+            mod_id, rtype, sec_title = classify_text_to_module(f"{display_title} {raw_dtitle} {cap}", is_doc=True)
             ctx_parts = []
             if cap and cap.lower() != display_title.lower() and cap.lower() != raw_dtitle.lower():
                 ctx_parts.append(cap)
             if same_ch_dups:
                 others = ", ".join(f"#{x['id']}" for x in same_ch_dups[:4])
-                ctx_parts.append(f"Also posted as {others} on @{ch}.")
+                ctx_parts.append(f"Also posted as {others} in {human_channel_name(ch)}.")
             if other_ch_dups:
-                others2 = ", ".join(f"@{x['channel']} #{x['id']}" for x in other_ch_dups[:4])
-                ctx_parts.append(f"Also shared on {others2}.")
+                others2 = ", ".join(f"{human_channel_name(x['channel'])} #{x['id']}" for x in other_ch_dups[:4])
+                ctx_parts.append(f"Also shared in {others2}.")
             if not ctx_parts:
-                ctx_parts.append(f"Attached document ({doc.get('size') or 'file'}) on @{ch}. Open Telegram post to download.")
+                ctx_parts.append(f"File ({doc.get('size') or 'document'}) in {human_channel_name(ch)}. Open in Telegram to download.")
             ctx = " ".join(ctx_parts)
 
         # Include companion Google Drive answer folder + cross-channel reposts
@@ -826,13 +873,12 @@ def main() -> None:
         for lk in m.get("links") or []:
             u = clean_url(lk.get("url", ""))
             if is_valid_real_url(u) and not extract_yt_vid(u) and not extract_yt_pl(u):
-                lbl = lk.get("label") or ("Answer Folder (Drive)" if "drive.google.com" in u else "Related Link")
+                lbl = lk.get("label") or ("Answer Folder (Google Drive)" if "drive.google.com" in u else "Related Link")
                 if len(lbl) > 45:
-                    lbl = "Answer / Link"
+                    lbl = "Answers / Companion Link"
                 rel_links.append({"label": lbl, "url": u, "type": "link"})
         for xd in other_ch_dups:
-            ch_short = "GP" if xd["channel"] == "generalpatheman" else "SY"
-            rel_links.append({"label": f"Also on @{ch_short} #{xd['id']}", "url": xd["url"], "type": "pdf"})
+            rel_links.append({"label": f"Also in {human_channel_name(xd['channel'])} #{xd['id']}", "url": xd["url"], "type": "pdf"})
 
         cohort = infer_cohort(f"{display_title} {cap}", m.get("date", ""))
         push_item(
@@ -951,12 +997,20 @@ def main() -> None:
             seen_ext_urls.add(u)
             clean_lbl = re.sub(r"\s*-\s*Google Drive$", "", lbl).strip()
             if "emanbook" in u:
-                title = f"Systemic Book / Resource Link ({u.split('/')[-1]})"
-                mod_id, rtype, sec_t = "textbooks", "book", "Sister Channel Links (@emanbook)"
+                pid_match = re.search(r"emanbook/(\d+)", u)
+                eb_id = pid_match.group(1) if pid_match else ""
+                if eb_id in EMANBOOK_TITLES:
+                    title, ctx_override = EMANBOOK_TITLES[eb_id]
+                else:
+                    title = f"Dr. Eman's Pathology Book & Notes (Post #{eb_id})" if eb_id else "Dr. Eman's Pathology Books Channel"
+                    ctx_override = "Textbook or Q&A file hosted in Dr. Eman's Pathology Books Channel."
+                mod_id, rtype, sec_t = "textbooks", "book", "Dr. Eman's Official Books Channel"
             elif "pathrecord" in u:
-                title = "Exam Night Revision Records (@pathrecord)"
-                mod_id, rtype, sec_t = "voice-notes", "voice", "Sister Channel Records"
+                title = "Exam Night Audio Revision Recordings"
+                ctx_override = "Complete collection of Exam Night voice revision recordings hosted on Dr. Eman's Audio Revisions channel."
+                mod_id, rtype, sec_t = "voice-notes", "voice", "Exam Night Audio Revisions"
             else:
+                ctx_override = ""
                 title = clean_lbl if clean_lbl and not clean_lbl.startswith("http") else compact_snippet(txt, 80) or "External Course Resource"
                 mod_id, rtype, sec_t = classify_text_to_module(f"{title} {txt}", is_doc=False)
                 if "drive.google.com" in u and mod_id == "schedules-notices":
@@ -967,7 +1021,7 @@ def main() -> None:
                 {
                     "id": f"gp-ext-{m['id']}",
                     "title": title[:110],
-                    "context_note": compact_snippet(txt, 210) or f"Linked from @generalpatheman #{m['id']}.",
+                    "context_note": ctx_override or compact_snippet(txt, 210) or f"Shared in Main Pathology Channel (post #{m['id']}).",
                     "primary_url": u,
                     "type": rtype,
                     "module": mod_id,
@@ -979,7 +1033,7 @@ def main() -> None:
                     "tags": make_tags(title, txt, rtype, infer_cohort(txt, m.get("date", ""))),
                     "cohort": infer_cohort(txt, m.get("date", "")),
                     "related_links": [
-                        {"label": f"TG Post #{m['id']}", "url": m["url"], "type": "link"}
+                        {"label": "Original Telegram Post", "url": m["url"], "type": "link"}
                     ],
                 }
             )
@@ -1305,34 +1359,44 @@ def main() -> None:
 
     sources = [
         {
-            "label": "@generalpatheman",
-            "handle": "@generalpatheman",
-            "url": "https://t.me/generalpatheman",
-            "description": "Main public channel: 2nd & 3rd KA General & Systemic Pathology lectures, books, boards, practicals & revisions.",
-        },
-        {
-            "label": "@systmic198",
-            "handle": "@systmic198",
-            "url": "https://t.me/systmic198",
-            "description": "Systemic Pathology KA 198 group: orientation videos, live Zoom revisions & course files.",
-        },
-        {
-            "label": "YouTube Channel",
-            "handle": "SYMPHONY OF PINK AND PURPLE",
+            "platform": "youtube",
+            "label": "YouTube: Symphony of Pink & Purple",
+            "handle": "Dr. Eman Khaled's Official Channel",
+            "cta": "Watch Video Lectures",
             "url": "https://youtube.com/@basicpathologydr.emankhali3617",
-            "description": "Dr. Eman Khaled's official YouTube channel containing all playlists and lecture recordings.",
+            "description": "All 16 organized lecture playlists, crash courses, practicals, and exam-night revisions.",
         },
         {
-            "label": "@emanbook",
-            "handle": "@emanbook",
+            "platform": "telegram",
+            "label": "Main Pathology Channel",
+            "handle": "2nd & 3rd Year · General & Systemic",
+            "cta": "Open Main Channel",
+            "url": "https://t.me/generalpatheman",
+            "description": "Official channel for lecture links, boards, practicals, books, and announcements.",
+        },
+        {
+            "platform": "telegram",
+            "label": "Systemic Pathology Group",
+            "handle": "3rd Year · Kasr Al-Ainy 198",
+            "cta": "Open 3rd-Year Group",
+            "url": "https://t.me/systmic198",
+            "description": "Orientation videos, live Zoom revisions, and 3rd-year course files.",
+        },
+        {
+            "platform": "book",
+            "label": "Dr. Eman's Pathology Books",
+            "handle": "Systemic Textbooks & Q&A PDFs",
+            "cta": "Open Books Channel",
             "url": "https://t.me/emanbook",
-            "description": "Sister channel hosting Dr. Eman's Systemic Pathology books & Q&A PDFs.",
+            "description": "Download Dr. Eman's official Systemic Pathology Books (Parts 1–3) & Q&A PDFs.",
         },
         {
-            "label": "@pathrecord",
-            "handle": "@pathrecord",
+            "platform": "audio",
+            "label": "Exam Night Audio Revisions",
+            "handle": "Quick Voice Revision Records",
+            "cta": "Listen to Recordings",
             "url": "https://t.me/pathrecord",
-            "description": "Sister channel hosting Exam Night revision audio recordings.",
+            "description": "Audio revision recordings for fast listening before exams.",
         },
     ]
 

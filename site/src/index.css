@@ -2135,3 +2135,378 @@ select {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* =========================================================================
+   Clean Single-Column Course Guide Redesign (No Side Panel, No Progress)
+   ========================================================================= */
+.main-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+  min-width: 0;
+}
+
+.back-btn-always {
+  display: grid;
+}
+
+.playlist-row-link {
+  color: var(--text);
+  text-decoration: none;
+  transition: background 0.12s ease;
+}
+
+.playlist-row-link:hover {
+  background: var(--accent-soft);
+  text-decoration: none;
+}
+
+/* Official Course Sources — Clear Branded Action Buttons */
+.sources-heading {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin: 4px 0 8px;
+}
+
+.source-buttons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.source-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(25, 27, 35, 0.05);
+  transition: all 0.14s ease;
+  min-width: 0;
+}
+
+.source-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+  text-decoration: none;
+  color: var(--text);
+}
+
+.source-btn-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #fff;
+}
+
+.source-youtube { border-color: var(--yt-bd); }
+.source-youtube:hover { border-color: #d92d20; background: var(--yt-bg); }
+.source-youtube .source-btn-icon { background: #dc2626; }
+.source-youtube .source-btn-cta { color: var(--yt-fg); }
+
+.source-telegram { border-color: var(--tg-bd); }
+.source-telegram:hover { border-color: #0284c7; background: var(--tg-bg); }
+.source-telegram .source-btn-icon { background: #0284c7; }
+.source-telegram .source-btn-cta { color: var(--tg-fg); }
+
+.source-book { border-color: var(--accent-border); }
+.source-book:hover { border-color: var(--accent); background: var(--accent-soft); }
+.source-book .source-btn-icon { background: #6b21a8; }
+.source-book .source-btn-cta { color: var(--accent); }
+
+.source-audio { border-color: var(--voice-bd); }
+.source-audio:hover { border-color: #0f766e; background: var(--voice-bg); }
+.source-audio .source-btn-icon { background: #0f766e; }
+.source-audio .source-btn-cta { color: var(--voice-fg); }
+
+.source-btn-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.source-btn-title {
+  font-weight: 700;
+  font-size: 0.86rem;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.source-btn-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+/* Home Track Cards with Clear Real CTA Pill */
+.home-tracks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.track-cta-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 0.79rem;
+  font-weight: 600;
+  width: fit-content;
+}
+
+.track-card:hover .track-cta-pill {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Compact Quick-Jump Topic Buttons Grid */
+.quick-jump-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.quick-jump-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 11px 13px;
+  min-height: 44px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.13s ease;
+  text-align: left;
+}
+
+.quick-jump-btn:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.quick-jump-btn svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.section-cta-center {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 18px;
+}
+
+.big-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: 1.5px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.14s ease;
+}
+
+.big-cta-btn:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.big-cta-btn.secondary {
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.big-cta-btn.secondary:hover {
+  background: var(--accent-soft);
+}
+
+/* Dedicated Full Courses & Chapters Page (#courses) */
+.courses-page-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.courses-track-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.courses-track-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.courses-track-title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.courses-track-sub {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  margin: 3px 0 0;
+}
+
+.courses-module-btns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+}
+
+.module-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  min-height: 44px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.13s ease;
+}
+
+.module-btn:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.module-btn-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.module-btn-count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* Mobile overrides for new components */
+@media (max-width: 980px) {
+  .main-container {
+    padding: 16px 14px calc(86px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 768px) {
+  .source-buttons-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .source-btn {
+    padding: 11px 12px;
+  }
+
+  .home-tracks-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .home-tracks-grid .track-card-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .quick-jump-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .quick-jump-btn {
+    padding: 10px 11px;
+    font-size: 0.82rem;
+  }
+
+  .big-cta-btn {
+    width: 100%;
+  }
+
+  .courses-track-card {
+    padding: 14px;
+  }
+
+  .courses-track-head .action-btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 40px;
+  }
+
+  .courses-module-btns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .module-btn {
+    padding: 9px 10px;
+    font-size: 0.8rem;
+  }
+}

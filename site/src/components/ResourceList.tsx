@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Check,
   ChevronDown,
   ChevronRight,
   ExternalLink,
@@ -15,20 +14,15 @@ import {
   formatShortDate,
   hasArabic,
   isYouTubeUrl,
+  sourceNameForChannel,
 } from '../utils';
 
 interface ResourceListProps {
   items: ResourceItem[];
   viewMode: 'table' | 'cards';
-  studied: Set<string>;
-  onToggleStudied: (id: string) => void;
 }
 
-const PlaylistDrawer: React.FC<{
-  item: ResourceItem;
-  studied: Set<string>;
-  onToggleStudied: (id: string) => void;
-}> = ({ item, studied, onToggleStudied }) => {
+const PlaylistDrawer: React.FC<{ item: ResourceItem }> = ({ item }) => {
   const [expanded, setExpanded] = useState(false);
   const vids = item.playlist_videos || [];
   if (vids.length === 0) return null;
@@ -43,47 +37,29 @@ const PlaylistDrawer: React.FC<{
       >
         <ListVideo size={14} />
         {expanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-        {expanded ? 'Hide' : 'Show'} {vids.length} lectures in playlist
+        {expanded ? 'Hide' : 'Show all'} {vids.length} lectures in this playlist
       </button>
       {expanded && (
         <div className="playlist-drawer">
-          {vids.map((v) => {
-            const vidKey = `pl:${item.id}:${v.video_id}`;
-            const isDone = studied.has(vidKey);
-            return (
-              <div key={vidKey} className="playlist-row">
-                <button
-                  type="button"
-                  className={`check-btn ${isDone ? 'checked' : ''}`}
-                  style={{ width: 18, height: 18, marginTop: 0 }}
-                  onClick={() => onToggleStudied(vidKey)}
-                  aria-label={`Mark lecture ${v.index} as studied`}
-                >
-                  <Check size={11} strokeWidth={3} />
-                </button>
-                <span className="playlist-idx">{v.index}</span>
-                <a
-                  href={v.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="playlist-vid-title"
-                  dir={hasArabic(v.title) ? 'auto' : 'ltr'}
-                >
-                  {v.title}
-                </a>
-                {v.duration && <span className="playlist-vid-dur">{v.duration}</span>}
-                <a
-                  href={v.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ color: 'var(--text-muted)', display: 'inline-flex' }}
-                  aria-label={`Open ${v.title}`}
-                >
-                  <ExternalLink size={13} />
-                </a>
-              </div>
-            );
-          })}
+          {vids.map((v) => (
+            <a
+              key={`${item.id}:${v.video_id}`}
+              href={v.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="playlist-row playlist-row-link"
+            >
+              <span className="playlist-idx">{v.index}</span>
+              <span
+                className="playlist-vid-title"
+                dir={hasArabic(v.title) ? 'auto' : 'ltr'}
+              >
+                {v.title}
+              </span>
+              {v.duration && <span className="playlist-vid-dur">{v.duration}</span>}
+              <ExternalLink size={13} color="var(--text-muted)" style={{ flexShrink: 0 }} />
+            </a>
+          ))}
         </div>
       )}
     </div>
@@ -112,16 +88,11 @@ const ContextNote: React.FC<{ text: string }> = ({ text }) => {
   );
 };
 
-export const ResourceList: React.FC<ResourceListProps> = ({
-  items,
-  viewMode,
-  studied,
-  onToggleStudied,
-}) => {
+export const ResourceList: React.FC<ResourceListProps> = ({ items, viewMode }) => {
   if (items.length === 0) {
     return (
       <div className="empty-state">
-        No resources match the selected filter. Try switching to <strong>All</strong> or clearing the search box.
+        No resources match this filter. Try switching to <strong>All</strong> or clearing the search box.
       </div>
     );
   }
@@ -130,10 +101,9 @@ export const ResourceList: React.FC<ResourceListProps> = ({
     return (
       <div className="cards-grid">
         {items.map((item) => {
-          const isDone = studied.has(item.id);
           const yt = isYouTubeUrl(item.primary_url);
           return (
-            <article key={item.id} className={`res-card ${isDone ? 'is-done' : ''}`}>
+            <article key={item.id} className="res-card">
               <div className="res-card-head">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', minWidth: 0 }}>
                   <span className={badgeClass(item.type)}>{TYPE_LABELS[item.type]}</span>
@@ -142,22 +112,9 @@ export const ResourceList: React.FC<ResourceListProps> = ({
                       <Sparkles size={11} /> Key
                     </span>
                   )}
-                  {item.duration && (
-                    <span className="tag-pill mono">{item.duration}</span>
-                  )}
-                  {item.file_size && (
-                    <span className="tag-pill mono">{item.file_size}</span>
-                  )}
+                  {item.duration && <span className="tag-pill mono">{item.duration}</span>}
+                  {item.file_size && <span className="tag-pill mono">{item.file_size}</span>}
                 </div>
-                <button
-                  type="button"
-                  className={`check-btn ${isDone ? 'checked' : ''}`}
-                  onClick={() => onToggleStudied(item.id)}
-                  aria-label={`Mark ${item.title} as studied`}
-                  title={isDone ? 'Studied' : 'Mark as studied'}
-                >
-                  <Check size={15} strokeWidth={3} />
-                </button>
               </div>
               <h4 className="res-title" dir={hasArabic(item.title) ? 'auto' : 'ltr'}>
                 <a href={item.primary_url} target="_blank" rel="noopener noreferrer">
@@ -165,7 +122,7 @@ export const ResourceList: React.FC<ResourceListProps> = ({
                 </a>
               </h4>
               {item.context_note && <ContextNote text={item.context_note} />}
-              <PlaylistDrawer item={item} studied={studied} onToggleStudied={onToggleStudied} />
+              <PlaylistDrawer item={item} />
               {item.related_links.length > 0 && (
                 <div className="companion-row">
                   {item.related_links.map((lk, idx) => (
@@ -190,7 +147,7 @@ export const ResourceList: React.FC<ResourceListProps> = ({
                   rel="noopener noreferrer"
                   className="meta-id"
                 >
-                  @{item.source_channel === 'generalpatheman' ? 'GP' : 'SY'} #{item.source_id}
+                  {sourceNameForChannel(item.source_channel)} · Post #{item.source_id}
                 </a>
                 {item.date && <span>· {formatShortDate(item.date)}</span>}
                 {item.cohort && <span>· {item.cohort}</span>}
@@ -218,30 +175,17 @@ export const ResourceList: React.FC<ResourceListProps> = ({
       <table className="resource-table">
         <thead>
           <tr>
-            <th className="col-check" aria-label="Done">✓</th>
-            <th>Topic &amp; Context ("What's inside")</th>
-            <th className="col-type">Type</th>
+            <th>Resource &amp; What&rsquo;s Inside</th>
+            <th className="col-type">Format</th>
             <th className="col-meta">Details &amp; Source</th>
             <th className="col-action">Open</th>
           </tr>
         </thead>
         <tbody>
           {items.map((item) => {
-            const isDone = studied.has(item.id);
             const yt = isYouTubeUrl(item.primary_url);
             return (
-              <tr key={item.id} className={isDone ? 'is-done' : ''}>
-                <td className="col-check">
-                  <button
-                    type="button"
-                    className={`check-btn ${isDone ? 'checked' : ''}`}
-                    onClick={() => onToggleStudied(item.id)}
-                    aria-label={`Mark ${item.title} as studied`}
-                    title={isDone ? 'Studied' : 'Mark as studied'}
-                  >
-                    <Check size={13} strokeWidth={3} />
-                  </button>
-                </td>
+              <tr key={item.id}>
                 <td>
                   <div className="res-title" dir={hasArabic(item.title) ? 'auto' : 'ltr'}>
                     <a href={item.primary_url} target="_blank" rel="noopener noreferrer">
@@ -261,11 +205,7 @@ export const ResourceList: React.FC<ResourceListProps> = ({
                       {item.context_note}
                     </p>
                   )}
-                  <PlaylistDrawer
-                    item={item}
-                    studied={studied}
-                    onToggleStudied={onToggleStudied}
-                  />
+                  <PlaylistDrawer item={item} />
                   {item.related_links.length > 0 && (
                     <div className="companion-row">
                       {item.related_links.map((lk, idx) => (
@@ -303,8 +243,8 @@ export const ResourceList: React.FC<ResourceListProps> = ({
                 </td>
                 <td className="col-meta">
                   <div className="meta-stack">
-                    {item.duration && <span>⏱ {item.duration}</span>}
-                    {item.file_size && <span>📄 {item.file_size}</span>}
+                    {item.duration && <span>{item.duration}</span>}
+                    {item.file_size && <span>{item.file_size}</span>}
                     {item.playlist_videos && item.playlist_videos.length > 0 && (
                       <span>{item.playlist_videos.length} lectures</span>
                     )}
@@ -314,7 +254,7 @@ export const ResourceList: React.FC<ResourceListProps> = ({
                       rel="noopener noreferrer"
                       className="meta-id"
                     >
-                      @{item.source_channel === 'generalpatheman' ? 'generalpatheman' : 'systmic198'} #{item.source_id}
+                      {sourceNameForChannel(item.source_channel)} #{item.source_id}
                     </a>
                     {item.date && <span>{formatShortDate(item.date)}</span>}
                   </div>
