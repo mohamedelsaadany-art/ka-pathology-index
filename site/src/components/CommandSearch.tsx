@@ -38,8 +38,31 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
   const results = useMemo(() => {
     const q = query.trim().toLowerCase().replace(/^#/, '');
     if (!q) {
+      // Curated high-value Quick Access picks when Search opens (playlists, 2027 orientation, core books, key revisions)
+      const priorityIds = new Set([
+        'sy-ori-1018',
+        'sy-ori-1019',
+        'sy-ori-1146',
+        'pl-PLH62HPCOeeQ4',
+        'pl-PLHM_2KJJH34Ex1xAM67U8YPAT8SubLmHx',
+        'pl-PLYi-8JQPg6Ns',
+        'pl-PLU9EI4oLDHG4',
+        'pl-PLHM_2KJJH34Hk2YOUVQ5Nmkg5eMafpUKH',
+      ]);
+      const pinned = items.filter((it) => priorityIds.has(it.id));
+      const books = items
+        .filter((it) => !priorityIds.has(it.id) && it.type === 'book' && it.is_high_yield)
+        .slice(0, 3);
+      const fallback = items
+        .filter(
+          (it) =>
+            !priorityIds.has(it.id) &&
+            !books.includes(it) &&
+            (it.type === 'playlist' || it.type === 'exam_night')
+        )
+        .slice(0, Math.max(0, 10 - pinned.length - books.length));
       return {
-        curated: items.slice(0, 10),
+        curated: [...pinned, ...books, ...fallback].slice(0, 10),
         playlistVids: [] as {
           parent: ResourceItem;
           title: string;

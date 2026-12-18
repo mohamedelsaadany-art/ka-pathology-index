@@ -1016,7 +1016,7 @@ def main() -> None:
                 if "drive.google.com" in u and mod_id == "schedules-notices":
                     mod_id, rtype, sec_t = "growth-neoplasia", "video", "Google Drive Lecture Backups"
                 if "forms.gle" in u or "discord.gg" in u:
-                    mod_id, rtype, sec_t = "schedules-notices", "link", "Forms, Discord & Live Tools"
+                    mod_id, rtype, sec_t = "course-orientation", "link", "Forms, Discord & Live Tools"
             push_item(
                 {
                     "id": f"gp-ext-{m['id']}",
@@ -1116,56 +1116,8 @@ def main() -> None:
             )
             continue
 
-        # G. Polls
-        if mt == "poll" and m.get("poll"):
-            q = m["poll"].get("question") or f"Channel Poll #{m['id']}"
-            opts = " | ".join(m["poll"].get("options", [])[:5])
-            push_item(
-                {
-                    "id": f"gp-poll-{m['id']}",
-                    "title": f"Poll: {q[:85]}",
-                    "context_note": f"Options: {opts}" if opts else "Student poll on @generalpatheman.",
-                    "primary_url": m["url"],
-                    "type": "announcement",
-                    "module": "schedules-notices",
-                    "section": "Polls & Cohort Voting",
-                    "date": (m.get("date") or "")[:10],
-                    "source_channel": "generalpatheman",
-                    "source_id": m["id"],
-                    "source_url": m["url"],
-                    "tags": ["Poll"],
-                    "related_links": [],
-                }
-            )
-            continue
-
-        # H. Long study guides, exam topic lists, and important schedules (>= 280 chars, educational only)
-        if mt == "text" and len(txt) >= 280:
-            if is_personal_only_post(txt):
-                continue
-            clean_txt = sanitize_pii(txt)
-            first_line = next((ln.strip() for ln in clean_txt.splitlines() if ln.strip()), "")
-            title = first_line[:90] if first_line else f"Study Guide / Schedule (GP #{m['id']})"
-            mod_id = "course-orientation" if any(k in clean_txt.lower() for k in ("طريقه", "الطريقة", "ازاي", "مهم", "مواضيع مينفعش", "case key words", "define\n", "امتحان الجنرال")) else "schedules-notices"
-            sec_t = "Study Advice & High-Yield Exam Guides" if mod_id == "course-orientation" else "Schedules & Key Announcements"
-            push_item(
-                {
-                    "id": f"gp-guide-{m['id']}",
-                    "title": title,
-                    "context_note": compact_snippet(clean_txt, 280),
-                    "primary_url": m["url"],
-                    "type": "orientation" if mod_id == "course-orientation" else "announcement",
-                    "module": mod_id,
-                    "section": sec_t,
-                    "date": (m.get("date") or "")[:10],
-                    "source_channel": "generalpatheman",
-                    "source_id": m["id"],
-                    "source_url": m["url"],
-                    "tags": make_tags(title, clean_txt, "orientation", infer_cohort(clean_txt, m.get("date", ""))),
-                    "cohort": infer_cohort(clean_txt, m.get("date", "")),
-                    "related_links": [],
-                }
-            )
+        # G. Skip expired cohort polls & long text-only greetings/notices/MCQ trivia posts (keep pure study resources only!)
+        continue
 
     # -----------------------------------------------------------------------
     # 5. @systmic198: ONLY elevate Dr. Eman Khaled's official educational
@@ -1259,28 +1211,9 @@ def main() -> None:
                     "related_links": [{"label": f"TG Post #{m['id']}", "url": m["url"], "type": "link"}],
                 }
             )
-        elif mt == "poll" and m.get("poll"):
-            q = m["poll"].get("question") or f"Group Poll #{m['id']}"
-            opts = " | ".join(m["poll"].get("options", [])[:5])
-            push_item(
-                {
-                    "id": f"sy-poll-{m['id']}",
-                    "title": f"Poll (@systmic198): {q[:80]}",
-                    "context_note": f"Options: {opts}" if opts else "Course poll in @systmic198.",
-                    "primary_url": m["url"],
-                    "type": "announcement",
-                    "module": "schedules-notices",
-                    "section": "Polls & Cohort Voting",
-                    "date": (m.get("date") or "")[:10],
-                    "source_channel": "systmic198",
-                    "source_id": m["id"],
-                    "source_url": m["url"],
-                    "author": "Dr. Eman Khaled",
-                    "tags": ["Poll", "2026/27"],
-                    "cohort": "2026/27",
-                    "related_links": [],
-                }
-            )
+        # Skip old cohort polls — keep only official orientation videos, Zoom recordings & lecture videos
+        elif mt == "poll":
+            continue
 
     # -----------------------------------------------------------------------
     # 6. Assemble hierarchical Track -> Module -> Section tree
