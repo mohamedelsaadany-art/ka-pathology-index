@@ -3016,3 +3016,62 @@ input:focus-visible {
   border-color: var(--accent-border);
   color: var(--accent);
 }
+
+/* Accordion sections: collapsed by default so pages are short */
+.acc-section {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  margin-bottom: 10px;
+  overflow: hidden;
+  scroll-margin-top: 76px;
+}
+.acc-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 14px;
+  min-height: 56px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+}
+.acc-title {
+  font-family: var(--font-serif, inherit);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.3;
+  min-width: 0;
+}
+.acc-meta { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.acc-chevron { color: var(--accent); transition: transform 0.18s ease; }
+.acc-section.open .acc-chevron { transform: rotate(180deg); }
+.acc-section.open .acc-head { border-bottom: 1px solid var(--border); background: var(--bg-subtle); }
+.acc-body { padding: 12px; }
+.acc-more {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  margin-top: 12px;
+  padding: 12px;
+  min-height: 46px;
+  border-radius: 10px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+/* Fix: hover/tap text was purple-on-purple (specificity of :not(.yt) rule) */
+.action-btn:not(.yt):hover,
+.action-btn:not(.yt):focus-visible {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}

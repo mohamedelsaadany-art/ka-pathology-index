@@ -37,6 +37,7 @@ import {
 } from './utils';
 import { ResourceList } from './components/ResourceList';
 import { CommandSearch } from './components/CommandSearch';
+import { SectionAccordion } from './components/SectionAccordion';
 
 const catalog = catalogRaw as CatalogData;
 
@@ -204,10 +205,7 @@ export default function App() {
     }
   };
 
-  const scrollToSection = (secAnchorId: string) => {
-    const el = document.getElementById(secAnchorId);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+
 
   useEffect(() => {
     const root = document.documentElement;
@@ -593,7 +591,7 @@ export default function App() {
               items={[...allItems]
                 .filter((i) => i.date)
                 .sort((a, b) => b.date.localeCompare(a.date))
-                .slice(0, 6)}
+                .slice(0, 3)}
               viewMode={effectiveViewMode}
             />
 
@@ -802,39 +800,19 @@ export default function App() {
                   filtered: ResourceItem[];
                 }[]
               );
-              const titleCounts = new Map<string, number>();
-              for (const vs of visibleSections) {
-                titleCounts.set(vs.shortLabel, (titleCounts.get(vs.shortLabel) ?? 0) + 1);
-              }
+              const searching = localSearch.trim() !== '' || filterGroup !== 'all';
               return (
                 <>
-                  {visibleSections.length >= 2 && (
-                    <div className="jump-sec-row" aria-label="Jump to section">
-                      <span className="jump-sec-label">Jump to:</span>
-                      {visibleSections.map((vs) => {
-                        const isDup = (titleCounts.get(vs.shortLabel) ?? 0) > 1;
-                        const pillLabel = isDup ? vs.heading : vs.shortLabel;
-                        return (
-                          <button
-                            key={vs.key}
-                            type="button"
-                            className="jump-sec-pill"
-                            onClick={() => scrollToSection(vs.anchorId)}
-                          >
-                            {pillLabel} ({vs.filtered.length})
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
                   {visibleSections.map((vs) => (
-                    <section key={vs.key} id={vs.anchorId} className="section-block jump-target">
-                      <div className="section-block-head">
-                        <h2 className="section-block-title">{vs.heading}</h2>
-                        <span className="track-count-badge">{vs.filtered.length}</span>
-                      </div>
-                      <ResourceList items={vs.filtered} viewMode={effectiveViewMode} />
-                    </section>
+                    <SectionAccordion
+                      key={vs.key}
+                      id={vs.anchorId}
+                      title={vs.heading}
+                      items={vs.filtered}
+                      viewMode={effectiveViewMode}
+                      defaultOpen={visibleSections.length === 1}
+                      forceOpen={searching}
+                    />
                   ))}
                 </>
               );
@@ -972,31 +950,19 @@ export default function App() {
                 sec: (typeof activeModule.sections)[number];
                 filtered: ResourceItem[];
               }[];
+              const searching = localSearch.trim() !== '' || filterGroup !== 'all';
               return (
                 <>
-                  {visibleSections.length >= 2 && (
-                    <div className="jump-sec-row" aria-label="Jump to section">
-                      <span className="jump-sec-label">Jump to:</span>
-                      {visibleSections.map((vs) => (
-                        <button
-                          key={vs.sec.id}
-                          type="button"
-                          className="jump-sec-pill"
-                          onClick={() => scrollToSection(vs.anchorId)}
-                        >
-                          {vs.sec.title} ({vs.filtered.length})
-                        </button>
-                      ))}
-                    </div>
-                  )}
                   {visibleSections.map((vs) => (
-                    <section key={vs.sec.id} id={vs.anchorId} className="section-block jump-target">
-                      <div className="section-block-head">
-                        <h2 className="section-block-title">{vs.sec.title}</h2>
-                        <span className="track-count-badge">{vs.filtered.length}</span>
-                      </div>
-                      <ResourceList items={vs.filtered} viewMode={effectiveViewMode} />
-                    </section>
+                    <SectionAccordion
+                      key={vs.sec.id}
+                      id={vs.anchorId}
+                      title={vs.sec.title}
+                      items={vs.filtered}
+                      viewMode={effectiveViewMode}
+                      defaultOpen={visibleSections.length <= 2}
+                      forceOpen={searching}
+                    />
                   ))}
                 </>
               );
