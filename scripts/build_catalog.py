@@ -193,6 +193,26 @@ def is_personal_only_post(txt: str) -> bool:
     return True
 
 
+AR_GREETING_RE = re.compile(
+    r"^(?:[\s\U0001F300-\U0001FAFF\u2600-\u27BF]+|"
+    r"السلام\s+عليكم(?:\s+ورحم[ةه]\s+الله(?:\s+وبركاته)?)?|"
+    r"ازيكم|عاملين\s+ايه|يا\s*رب\s+تكون[وا]*\s+بخير|"
+    r"مساء\s+الخير|صباح\s+الخير|"
+    r"[,،.!:\-–—]+)+",
+    re.IGNORECASE,
+)
+
+
+def strip_arabic_greeting(text: str) -> str:
+    s = (text or "").strip()
+    for _ in range(4):
+        ns = AR_GREETING_RE.sub("", s).strip()
+        if ns == s:
+            break
+        s = ns
+    return s
+
+
 def compact_snippet(text: str, limit: int = 240) -> str:
     if not text:
         return ""
@@ -200,6 +220,7 @@ def compact_snippet(text: str, limit: int = 240) -> str:
     lines = [ln.strip() for ln in text.splitlines() if ln.strip() and not re.match(r"^https?://\S+$", ln.strip())]
     s = " ".join(lines)
     s = re.sub(r"\s+", " ", s).strip()
+    s = strip_arabic_greeting(s)
     if len(s) > limit:
         s = s[: limit - 1].rstrip() + "…"
     return s
@@ -284,9 +305,9 @@ TRACK_DEFS = [
         "description": "Histopathology microscope slides, gross pathology jars, data show sessions, case drills, and practical orientation.",
         "icon": "microscope",
         "modules": [
-            ("systemic-practical", "Systemic Practical — Slides & Jars (3rd Year)", "Systemic Practical", "Organ-system histopathology slides, microscope revisions, and jar sessions for Module 310."),
-            ("general-practical", "General & CVS Practical (2nd Year)", "General Practical", "2026 & 2025 general pathology & CVS microscope slides, jars, data show, and final practical revisions."),
-            ("practical-cases", "Practical Case Drills & Specimen Photos", "Case Drills", "Interactive jar/slide quiz questions and annotated model answers from @generalpatheman."),
+            ("systemic-practical", "Systemic Practical — Slides & Jars (3rd Year)", "Systemic Slides & Jars", "Organ-system histopathology slides, microscope revisions, and jar sessions for Module 310."),
+            ("general-practical", "General & CVS Practical (2nd Year)", "General & CVS", "2026 & 2025 general pathology & CVS microscope slides, jars, data show, and final practical revisions."),
+            ("practical-cases", "Practical Case Drills & Specimen Photos", "Case Drills", "Interactive jar/slide quiz questions and annotated model answers."),
         ],
     },
     {
@@ -296,7 +317,7 @@ TRACK_DEFS = [
         "description": "Rapid reviews, full organ-system revisions, crash courses, MCQ marathons, and latest Dec 2026 exam-night sessions.",
         "icon": "flame",
         "modules": [
-            ("exam-night", "Exam Night Quick Revisions & MCQ Lives", "Exam Night", "High-yield night-before videos, quick recordings, and live Dec 2026 MCQ revision sessions from @systmic198."),
+            ("exam-night", "Exam Night Quick Revisions & MCQ Lives", "Exam Night", "High-yield night-before videos, quick recordings, and live Dec 2026 MCQ revision sessions."),
             ("systemic-revisions", "Systemic Full Revisions & Crash Courses", "Systemic Revisions", "2027 Respiratory revisions (P1 & P2 + boards), Full Revisions per system, and Crash Courses."),
             ("general-revisions", "General & Module 210 Revisions & Crash Courses", "General Revisions", "MCQ revision marathons, neoplasia/blood flow rapid reviews, Module 210 revisions, and daily written revision packs."),
         ],
@@ -616,16 +637,19 @@ def main() -> None:
     for pl_id, pl in sorted(yt_playlists.items(), key=lambda kv: kv[1].get("title", "")):
         srcs = pl_sources.get(pl_id, [])
         src = max(srcs, key=lambda x: x["date"]) if srcs else {"channel": "generalpatheman", "id": 2085, "url": "https://t.me/generalpatheman/2085", "date": "2026-10-15"}
-        title = (pl.get("title") or "").strip() or f"Dr. Eman Khaled YouTube Playlist ({pl_id})"
+        title = re.sub(r"\s+", " ", (pl.get("title") or "").strip()) or f"Dr. Eman Khaled YouTube Playlist ({pl_id})"
         vids = pl.get("videos") or []
         total_secs = sum(v.get("duration_seconds", 0) for v in vids)
         hrs = total_secs // 3600
         mins = (total_secs % 3600) // 60
         dur_str = f"{hrs}h {mins}m total" if hrs else (f"{mins}m total" if mins else "")
         cohort = infer_cohort(title, src.get("date", ""))
-        note = f"Official YouTube playlist by {pl.get('author_name') or 'Dr. Eman Khaled'} containing {len(vids)} ordered lectures" + (f" ({dur_str})." if dur_str else ".")
-        if srcs:
-            note += f" Shared in {human_channel_name(src['channel'])} (#{src['id']})."
+        preview_titles = [re.sub(r"\s+", " ", (v.get("title") or "").strip()) for v in vids[:3] if (v.get("title") or "").strip()]
+        if preview_titles:
+            more = len(vids) - len(preview_titles)
+            note = "Includes: " + ", ".join(preview_titles) + (f" (+{more} more)" if more > 0 else ".")
+        else:
+            note = f"{len(vids)} ordered lectures by Dr. Eman Khaled."
         push_item(
             {
                 "id": f"pl-{pl_id}",
@@ -678,7 +702,7 @@ def main() -> None:
             reverse=True,
         )
         src = src_sorted[0] if src_sorted else {"channel": "generalpatheman", "id": 0, "url": "https://t.me/generalpatheman", "date": ""}
-        raw_title = (v.get("title") or "").strip()
+        raw_title = re.sub(r"\s+", " ", (v.get("title") or "").strip())
         if not raw_title:
             # Try hint from master index
             if yt_context_hints.get(vid):
@@ -710,12 +734,11 @@ def main() -> None:
                     note_parts.append(f"Listed as: {clean_h}")
                 if len(seen_h) >= 2:
                     break
-        src_snip = compact_snippet(src.get("text", ""), 150)
+        src_snip = compact_snippet(src.get("text", ""), 180)
         if src_snip and len(src_snip) > 6 and "310 Systemic" not in src_snip and "Pinned post for all" not in src_snip and "Systemic pathology play list" not in src_snip:
-            note_parts.append(f"From {human_channel_name(src['channel'])} (#{src['id']}): {src_snip}")
+            note_parts.append(src_snip)
         elif not note_parts:
-            ch_label = "Dr. Eman Khaled (SYMPHONY OF PINK AND PURPLE)" if "eman" in (v.get("author_name") or "").lower() else (v.get("author_name") or "YouTube")
-            note_parts.append(f"Lecture video on {ch_label}.")
+            note_parts.append("Dr. Eman Khaled lecture video on YouTube.")
 
         cohort = infer_cohort(f"{raw_title} {hint_blob}", v.get("upload_date") or src.get("date", ""))
         rel = list(yt_companions.get(vid, []))
@@ -1147,7 +1170,7 @@ def main() -> None:
                 {
                     "id": f"sy-ori-{m['id']}",
                     "title": titles_map[m["id"]],
-                    "context_note": f"Official orientation video by Dr. Eman Khaled on @systmic198 (#{m['id']}). {txt}".strip(),
+                    "context_note": f"Official orientation video by Dr. Eman Khaled (post #{m['id']}). {strip_arabic_greeting(txt)}".strip(),
                     "primary_url": m["url"],
                     "type": "orientation",
                     "module": "module-orientation",
@@ -1168,12 +1191,12 @@ def main() -> None:
             t = compact_snippet(txt, 85) if txt else f"Dr. Eman Video Lecture (SY #{m['id']})"
             mod_id, _, sec_t = classify_text_to_module(txt, is_doc=False)
             if mod_id == "schedules-notices":
-                mod_id, sec_t = "module-orientation", "Telegram Video Explanations (@systmic198)"
+                mod_id, sec_t = "module-orientation", "Telegram Video Explanations"
             push_item(
                 {
                     "id": f"sy-vid-{m['id']}",
                     "title": t,
-                    "context_note": compact_snippet(txt, 220) or "Video explanation by Dr. Eman Khaled in @systmic198.",
+                    "context_note": compact_snippet(txt, 220) or "Video explanation by Dr. Eman Khaled in the Systemic 198 group.",
                     "primary_url": m["url"],
                     "type": "video",
                     "module": mod_id,
@@ -1336,7 +1359,7 @@ def main() -> None:
     catalog = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "title": "Kasr Al-Ainy Pathology Index",
-        "subtitle": "One organized, mobile-first module & lecture index for every lecture, playlist, revision, practical slide, jar, book, whiteboard, and voice note from Dr. Eman Khaled's channels — with clear context on what each link contains.",
+        "subtitle": "Every lecture, playlist, revision, practical slide, jar, book, and whiteboard by Dr. Eman Khaled — organized by module & topic.",
         "instructor": "Dr. Eman Khaled, MD (SYMPHONY OF PINK AND PURPLE)",
         "stats": stats,
         "sources": sources,

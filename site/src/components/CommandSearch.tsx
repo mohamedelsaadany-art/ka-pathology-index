@@ -140,7 +140,7 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search lectures, playlists, PDFs, Arabic, or #ID…"
+            placeholder="Search lectures, PDFs, topics…"
             aria-label="Search query"
           />
           <button
@@ -187,9 +187,8 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
                       <span className={badgeClass(it.type)} style={{ marginRight: 6 }}>
                         {TYPE_LABELS[it.type]}
                       </span>
-                      <span className="mono">{sourceNameForChannel(it.source_channel)} #{it.source_id}</span> · {it.section}
-                      {it.duration ? ` · ${it.duration}` : ''}
-                      {it.file_size ? ` · ${it.file_size}` : ''}
+                      {it.duration ? `${it.duration} · ` : it.file_size ? `${it.file_size} · ` : ''}
+                      {sourceNameForChannel(it.source_channel)}
                     </div>
                   </div>
                   <ExternalLink

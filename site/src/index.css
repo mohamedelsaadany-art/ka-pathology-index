@@ -2510,3 +2510,103 @@ select {
     font-size: 0.8rem;
   }
 }
+
+/* =========================================================================
+   Mobile Screenshot Polish Pass — Zero Truncation, Crisp Icons & Balance
+   ========================================================================= */
+.track-icon-box {
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
+.module-breadcrumb {
+  flex-wrap: wrap;
+  row-gap: 3px;
+  column-gap: 6px;
+}
+
+.module-breadcrumb > * {
+  white-space: nowrap;
+}
+
+.module-btn {
+  align-items: center;
+  min-height: 46px;
+}
+
+.module-btn-label {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.courses-track-head > div {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 768px) {
+  /* Clean mobile top bar: no duplicate search button (Search is in Hero + Bottom Bar) */
+  .mobile-search-btn {
+    display: none !important;
+  }
+
+  /* Stop mid-letter sliced filter/module chips — wrap neatly instead */
+  .chip-row,
+  .module-pill-strip {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    gap: 6px;
+  }
+
+  .chip-row .filter-chip,
+  .module-pill-strip .filter-chip {
+    min-height: 34px;
+    padding: 5px 11px;
+    font-size: 0.78rem;
+  }
+
+  /* Featured YouTube + 2x2 Telegram Official Lecture Sources grid */
+  .source-buttons-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .source-buttons-grid .source-youtube {
+    grid-column: 1 / -1;
+    padding: 11px 13px;
+  }
+
+  .source-buttons-grid .source-btn:not(.source-youtube) {
+    padding: 10px 10px;
+    gap: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .source-buttons-grid .source-btn:not(.source-youtube) .source-btn-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+
+  .source-buttons-grid .source-btn:not(.source-youtube) .source-btn-title {
+    font-size: 0.81rem;
+    line-height: 1.24;
+  }
+
+  .source-buttons-grid .source-btn:not(.source-youtube) .source-btn-cta {
+    font-size: 0.71rem;
+  }
+
+  /* Avoid half-empty orphan button on odd mobile module grids (e.g., Practical = 3) */
+  .courses-module-btns > .module-btn:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

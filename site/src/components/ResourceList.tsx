@@ -68,8 +68,8 @@ const PlaylistDrawer: React.FC<{ item: ResourceItem }> = ({ item }) => {
 
 const ContextNote: React.FC<{ text: string }> = ({ text }) => {
   const [expanded, setExpanded] = useState(false);
-  const long = text.length > 160;
-  const shown = long && !expanded ? text.slice(0, 158).trimEnd() + '…' : text;
+  const long = text.length > 215;
+  const shown = long && !expanded ? text.slice(0, 205).trimEnd() + '…' : text;
   return (
     <div>
       <p className="res-context" dir={hasArabic(text) ? 'auto' : 'ltr'}>

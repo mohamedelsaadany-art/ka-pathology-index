@@ -378,7 +378,7 @@ export default function App() {
                 aria-label="Search lectures, playlists, PDFs, or topics"
               >
                 <Search size={17} color="var(--accent)" />
-                <span>Search lectures, playlists, books, topics…</span>
+                <span>Search lectures, PDFs, topics…</span>
               </button>
 
               {/* Official Sources — Clear Branded Action Buttons */}
@@ -629,25 +629,38 @@ export default function App() {
             )}
 
             <div className="toolbar">
-              <div className="chip-row">
-                {FILTER_GROUPS.map((g) => (
-                  <button
-                    key={g.id}
-                    type="button"
-                    className={`filter-chip ${filterGroup === g.id ? 'active' : ''}`}
-                    onClick={() => setFilterGroup(g.id)}
-                  >
-                    {g.label}
-                  </button>
-                ))}
-              </div>
+              {(() => {
+                const trackAllItems = activeTrack.modules.flatMap((m) =>
+                  m.sections.flatMap((s) => s.items)
+                );
+                const availGroups = FILTER_GROUPS.filter(
+                  (g) =>
+                    g.id === 'all' ||
+                    trackAllItems.some((it) => g.types?.includes(it.type))
+                );
+                if (availGroups.length <= 2) return null;
+                return (
+                  <div className="chip-row">
+                    {availGroups.map((g) => (
+                      <button
+                        key={g.id}
+                        type="button"
+                        className={`filter-chip ${filterGroup === g.id ? 'active' : ''}`}
+                        onClick={() => setFilterGroup(g.id)}
+                      >
+                        {g.label}
+                      </button>
+                    ))}
+                  </div>
+                );
+              })()}
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                 <div className="inline-search" style={{ minWidth: 180 }}>
                   <Search size={14} />
                   <input
                     value={localSearch}
                     onChange={(e) => setLocalSearch(e.target.value)}
-                    placeholder="Filter this track..."
+                    placeholder="Filter lectures & files..."
                   />
                 </div>
                 {!isMobile && (
@@ -679,10 +692,15 @@ export default function App() {
                   <section key={`${mod.id}-${sec.id}`} className="section-block">
                     <div className="section-block-head">
                       <h2 className="section-block-title">
-                        {activeTrack.modules.length > 1
-                          ? `${mod.short_title || mod.title} — `
-                          : ''}
-                        {sec.title}
+                        {(() => {
+                          const modLabel = mod.short_title || mod.title;
+                          const secLow = sec.title.toLowerCase();
+                          const prefixNeeded =
+                            activeTrack.modules.length > 1 &&
+                            !secLow.includes(modLabel.toLowerCase()) &&
+                            !secLow.includes(modLabel.split(' ')[0].toLowerCase());
+                          return prefixNeeded ? `${modLabel} — ${sec.title}` : sec.title;
+                        })()}
                       </h2>
                       <span className="track-count-badge">{filtered.length}</span>
                     </div>
@@ -744,25 +762,36 @@ export default function App() {
             )}
 
             <div className="toolbar">
-              <div className="chip-row">
-                {FILTER_GROUPS.map((g) => (
-                  <button
-                    key={g.id}
-                    type="button"
-                    className={`filter-chip ${filterGroup === g.id ? 'active' : ''}`}
-                    onClick={() => setFilterGroup(g.id)}
-                  >
-                    {g.label}
-                  </button>
-                ))}
-              </div>
+              {(() => {
+                const modAllItems = activeModule.sections.flatMap((s) => s.items);
+                const availGroups = FILTER_GROUPS.filter(
+                  (g) =>
+                    g.id === 'all' ||
+                    modAllItems.some((it) => g.types?.includes(it.type))
+                );
+                if (availGroups.length <= 2) return null;
+                return (
+                  <div className="chip-row">
+                    {availGroups.map((g) => (
+                      <button
+                        key={g.id}
+                        type="button"
+                        className={`filter-chip ${filterGroup === g.id ? 'active' : ''}`}
+                        onClick={() => setFilterGroup(g.id)}
+                      >
+                        {g.label}
+                      </button>
+                    ))}
+                  </div>
+                );
+              })()}
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                 <div className="inline-search" style={{ minWidth: 180 }}>
                   <Search size={14} />
                   <input
                     value={localSearch}
                     onChange={(e) => setLocalSearch(e.target.value)}
-                    placeholder="Filter this chapter..."
+                    placeholder="Filter lectures & files..."
                   />
                 </div>
                 {!isMobile && (
