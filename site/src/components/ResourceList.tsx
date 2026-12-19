@@ -37,7 +37,13 @@ const PlaylistDrawer: React.FC<{ item: ResourceItem }> = ({ item }) => {
       >
         <ListVideo size={14} />
         {expanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-        {expanded ? 'Hide' : 'Show all'} {vids.length} lectures in this playlist
+        {expanded
+          ? vids.length === 1
+            ? 'Hide lecture in this playlist'
+            : `Hide ${vids.length} lectures in this playlist`
+          : vids.length === 1
+            ? 'Show lecture in this playlist'
+            : `Show all ${vids.length} lectures in this playlist`}
       </button>
       {expanded && (
         <div className="playlist-drawer">
@@ -66,15 +72,28 @@ const PlaylistDrawer: React.FC<{ item: ResourceItem }> = ({ item }) => {
   );
 };
 
+const renderBidiLines = (text: string) =>
+  text
+    .split('\n')
+    .map((ln) => ln.trim())
+    .filter(Boolean)
+    .map((ln, idx) => (
+      <span
+        key={idx}
+        className="res-context-line"
+        dir={hasArabic(ln) ? 'auto' : 'ltr'}
+      >
+        {ln}
+      </span>
+    ));
+
 const ContextNote: React.FC<{ text: string }> = ({ text }) => {
   const [expanded, setExpanded] = useState(false);
   const long = text.length > 215;
   const shown = long && !expanded ? text.slice(0, 205).trimEnd() + '…' : text;
   return (
     <div>
-      <p className="res-context" dir={hasArabic(text) ? 'auto' : 'ltr'}>
-        {shown}
-      </p>
+      <p className="res-context">{renderBidiLines(shown)}</p>
       {long && (
         <button
           type="button"
@@ -86,6 +105,19 @@ const ContextNote: React.FC<{ text: string }> = ({ text }) => {
       )}
     </div>
   );
+};
+
+const isRedundantCohort = (cohort: string, date: string): boolean => {
+  if (!cohort) return true;
+  if (/^\d{4}$/.test(cohort.trim()) && date.startsWith(cohort.trim())) return true;
+  return false;
+};
+
+const shortCompanionLabel = (label: string): string => {
+  return label
+    .replace(/^Main Pathology Channel\s*/i, 'Main ')
+    .replace(/^Systemic Pathology Group\s*/i, 'Sys 198 ')
+    .replace(/^Systemic 198 Group\s*/i, 'Sys 198 ');
 };
 
 export const ResourceList: React.FC<ResourceListProps> = ({ items, viewMode }) => {
@@ -123,23 +155,6 @@ export const ResourceList: React.FC<ResourceListProps> = ({ items, viewMode }) =
               </h4>
               {item.context_note && <ContextNote text={item.context_note} />}
               <PlaylistDrawer item={item} />
-              {item.related_links.length > 0 && (
-                <div className="companion-row">
-                  {item.related_links.map((lk, idx) => (
-                    <a
-                      key={idx}
-                      href={lk.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="companion-link"
-                    >
-                      {lk.label}
-                      {lk.meta ? ` (${lk.meta})` : ''}
-                      <ExternalLink size={11} />
-                    </a>
-                  ))}
-                </div>
-              )}
               <div className="res-card-meta-line">
                 <a
                   href={item.source_url}
@@ -147,10 +162,12 @@ export const ResourceList: React.FC<ResourceListProps> = ({ items, viewMode }) =
                   rel="noopener noreferrer"
                   className="meta-id"
                 >
-                  {sourceNameForChannel(item.source_channel)} · Post #{item.source_id}
+                  {sourceNameForChannel(item.source_channel)} #{item.source_id}
                 </a>
-                {item.date && <span>· {formatShortDate(item.date)}</span>}
-                {item.cohort && <span>· {item.cohort}</span>}
+                {item.date && <span className="meta-chip">{formatShortDate(item.date)}</span>}
+                {item.cohort && !isRedundantCohort(item.cohort, item.date) && (
+                  <span className="meta-chip">{item.cohort}</span>
+                )}
               </div>
               <div className="res-card-foot" style={{ marginTop: 10 }}>
                 <a
@@ -163,6 +180,23 @@ export const ResourceList: React.FC<ResourceListProps> = ({ items, viewMode }) =
                   <ExternalLink size={14} />
                 </a>
               </div>
+              {item.related_links.length > 0 && (
+                <div className="companion-row companion-row-compact">
+                  {item.related_links.map((lk, idx) => (
+                    <a
+                      key={idx}
+                      href={lk.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="companion-link"
+                    >
+                      {shortCompanionLabel(lk.label)}
+                      {lk.meta ? ` (${lk.meta})` : ''}
+                      <ExternalLink size={10} />
+                    </a>
+                  ))}
+                </div>
+              )}
             </article>
           );
         })}
@@ -201,9 +235,7 @@ export const ResourceList: React.FC<ResourceListProps> = ({ items, viewMode }) =
                     )}
                   </div>
                   {item.context_note && (
-                    <p className="res-context" dir={hasArabic(item.context_note) ? 'auto' : 'ltr'}>
-                      {item.context_note}
-                    </p>
+                    <p className="res-context">{renderBidiLines(item.context_note)}</p>
                   )}
                   <PlaylistDrawer item={item} />
                   {item.related_links.length > 0 && (
@@ -235,7 +267,7 @@ export const ResourceList: React.FC<ResourceListProps> = ({ items, viewMode }) =
                 </td>
                 <td className="col-type">
                   <span className={badgeClass(item.type)}>{TYPE_LABELS[item.type]}</span>
-                  {item.cohort && (
+                  {item.cohort && !isRedundantCohort(item.cohort, item.date) && (
                     <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 5 }}>
                       {item.cohort}
                     </div>

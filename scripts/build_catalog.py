@@ -195,22 +195,118 @@ def is_personal_only_post(txt: str) -> bool:
 
 AR_GREETING_RE = re.compile(
     r"^(?:[\s\U0001F300-\U0001FAFF\u2600-\u27BF]+|"
-    r"السلام\s+عليكم(?:\s+ورحم[ةه]\s+الله(?:\s+وبركاته)?)?|"
+    r"و?\s*عليكم\s+السلام(?:\s+و?\s*رحم[ةه]\s+الله(?:\s+و?\s*بركاته)?)?|"
+    r"(?:ال)?سلام\s+عليكم(?:\s+و?\s*رحم[ةه]\s+الله(?:\s+و?\s*بركاته)?)?|"
+    r"و?\s*رحم[ةه]\s+الله(?:\s+و?\s*بركاته)?|"
+    r"و?\s*بركاته|"
     r"ازيكم|عاملين\s+ايه|يا\s*رب\s+تكون[وا]*\s+بخير|"
     r"مساء\s+الخير|صباح\s+الخير|"
     r"[,،.!:\-–—]+)+",
     re.IGNORECASE,
 )
 
+YT_BOILERPLATE_RE = re.compile(
+    r"Enjoy the videos and music you love,?\s*upload original content,?\s*and share it all with friends,?\s*family,?\s*and the world on YouTube\.?",
+    re.IGNORECASE,
+)
+
+TITLE_FIXES: dict[str, str] = {
+    "exam night play list": "Exam Night Playlist",
+    "quick recordings": "Exam Night Quick Recordings",
+    "general pathology 2026": "General Pathology 2026",
+    "systemic pathology 198 ka": "Systemic Pathology 198 KA",
+    "general pathology crash course 2026": "General Pathology Crash Course 2026",
+    "practical general pathology 2025": "Practical General Pathology 2025",
+    "aneurysm": "Aneurysm",
+    "atherosclerosis": "Atherosclerosis",
+    "how to use microscope for histopathology exam": "How to Use the Microscope for Histopathology Exam",
+    "208 eom revision": "208 EOM Revision",
+    "lung infections part 1": "Lung Infections — Part 1",
+    "lung infections part 2": "Lung Infections — Part 2",
+    "obstructive pulmonary diseases": "Obstructive Pulmonary Diseases",
+    "exam night mcq revision, bone, joint, endocrine, lymphoid, cns": "Exam Night MCQ Revision — Bone, Joint, Endocrine, Lymphoid & CNS",
+    "exam night mcq revision, female, breast, skin and soft tissue": "Exam Night MCQ Revision — Female, Breast, Skin & Soft Tissue",
+    "microscopic slides mind maps": "Microscopic Slides Mind Maps",
+    "microscopic slides 208 eman khaled": "Microscopic Slides 208 — Dr. Eman Khaled",
+    "last updated practical general and cvs eman khaled 11 2 compressed": "Practical General & CVS Book — Updated (Compressed)",
+    "last updated practical general and cvs eman khaled": "Practical General & CVS Book — Updated (Full)",
+    "git microscope revision": "GIT Microscope Revision",
+    "git quick exam night revision": "GIT Quick Exam Night Revision",
+    "respiratory microscope revision": "Respiratory Microscope Revision",
+    "respiratory quick night exam revision to the point": "Respiratory Quick Exam Night Revision",
+}
+
+
+def normalize_title_case(title: str) -> str:
+    t = re.sub(r"\s+", " ", (title or "").strip())
+    low = t.lower()
+    if low in TITLE_FIXES:
+        return TITLE_FIXES[low]
+    # Clean common stray typos in lowercase titles
+    if t and t[0].islower() and not re.search(r"[\u0600-\u06FF]", t):
+        t = t[0].upper() + t[1:]
+    t = re.sub(r"\bPlay List\b", "Playlist", t)
+    t = re.sub(r"\bmcq\b", "MCQ", t, flags=re.IGNORECASE)
+    t = re.sub(r"\bcns\b", "CNS", t, flags=re.IGNORECASE)
+    t = re.sub(r"\bgit\b", "GIT", t, flags=re.IGNORECASE)
+    t = re.sub(r"\bcvs\b", "CVS", t, flags=re.IGNORECASE)
+    return t
+
 
 def strip_arabic_greeting(text: str) -> str:
     s = (text or "").strip()
-    for _ in range(4):
+    s = YT_BOILERPLATE_RE.sub("", s).strip()
+    for _ in range(6):
         ns = AR_GREETING_RE.sub("", s).strip()
         if ns == s:
             break
         s = ns
     return s
+
+
+NEIGHBOR_TOPICS: list[tuple[str, str]] = [
+    (r"\b(respiratory|resp|lung|pleura|pulmonary|atelectasis)\b|رسب|صدر|رئة", "Respiratory"),
+    (r"\b(git|intestin\w*|stomach|colon|esophag\w*|ulcer|crohn|colitis)\b|جهاز\s*هضمي|معد[ةه]", "GIT"),
+    (r"\b(liver|hepat\w*|pancrea\w*|biliar\w*|cirrhosis|gall\s*bladder)\b|كبد", "Liver & Hepatobiliary"),
+    (r"\b(urinary|bladder|male|prostat\w*|testi\w*)\b|مثان[ةه]", "Urinary & Male"),
+    (r"\b(kidney|renal|glomerul\w*|nephr\w*)\b|كل[ىي]", "Kidney & Renal"),
+    (r"\b(breast|mammary|carcinoma\s+of\s+breast)\b|ثدي", "Breast Pathology"),
+    (r"\b(female|uter\w*|ovar\w*|cervi\w*|endometr\w*|placenta)\b|فيمل|الفيميل|رحم|مبيض", "Female Pathology"),
+    (r"\b(skin|soft\s*tissue|melanoma|sarcoma)\b|جلد", "Skin & Soft Tissue"),
+    (r"\b(bone|joint\w*|msk|oste\w*|arthrit\w*)\b|عظم|مفاصل", "Bone & Joints"),
+    (r"\b(lymph\w*|endocrin\w*|cns|thyroid|pituitary|adrenal|brain)\b|غدد|مخ", "Lymphoid, Endocrine & CNS"),
+    (r"\b(neoplas\w*|tumor\w*|tumour\w*|cancer|carcinoma)\b|اورام|أورام", "Neoplasia"),
+    (r"\b(inflamm\w*|repair|healing|granuloma|abscess)\b|التهاب", "Inflammation & Repair"),
+    (r"\b(cvs|heart|cardiac|athero\w*|aneurysm|myocard\w*)\b|قلب", "CVS"),
+    (r"\b(slide\w*|jar\w*|microscop\w*|practical|histo\w*)\b|عملي|سلايد|جار", "Practical"),
+    (r"\b(exam\s*night|quick\s*record\w*|revision|crash\s*course)\b|مراجع[ةه]|امتحان", "Exam Night Revision"),
+]
+
+
+def infer_neighbor_topic(by_id: dict[int, dict[str, Any]], msg: dict[str, Any], media_kind: str) -> str:
+    mid = msg.get("id")
+    mdate = (msg.get("date") or "")[:10]
+    ch_tag = "GP" if msg.get("channel") == "generalpatheman" else "SY"
+    fallback = f"Dr. Eman {media_kind} ({ch_tag} #{mid})"
+    if not isinstance(mid, int) or not mdate:
+        return fallback
+    blob_parts: list[str] = []
+    for delta in (-1, 1, -2, 2, -3, 3):
+        nb = by_id.get(mid + delta)
+        if not nb or (nb.get("date") or "")[:10] != mdate:
+            continue
+        if nb.get("media_type") == "service":
+            continue
+        raw = (nb.get("text") or "").strip()
+        if not raw or "pinned «" in raw:
+            continue
+        blob_parts.append(raw)
+    combined = " ".join(blob_parts).lower()
+    if combined:
+        for pat, label in NEIGHBOR_TOPICS:
+            if re.search(pat, combined, re.IGNORECASE):
+                return f"{label} — {media_kind} (#{mid})"
+    return fallback
 
 
 def compact_snippet(text: str, limit: int = 240) -> str:
@@ -625,6 +721,7 @@ def main() -> None:
     used_yt_pls: set[str] = set()
 
     def push_item(item: dict[str, Any]) -> None:
+        item["title"] = normalize_title_case(item.get("title", ""))
         item["track"] = MOD_TO_TRACK[item["module"]]
         items.append(item)
         covered_keys.add(f"{item['source_channel']}/{item['source_id']}")
@@ -729,12 +826,21 @@ def main() -> None:
             seen_h = set()
             for h in yt_context_hints[vid]:
                 clean_h = h.split(": ", 1)[-1].strip()
-                if clean_h.lower() != raw_title.lower() and clean_h.lower() not in seen_h:
+                clean_h = YT_BOILERPLATE_RE.sub("", clean_h).strip()
+                clean_h = re.sub(r"^YouTube\s+", "", clean_h, flags=re.IGNORECASE).strip()
+                if not clean_h or re.match(r"^https?://", clean_h, re.IGNORECASE):
+                    continue
+                if clean_h.lower() in (raw_title.lower(), normalize_title_case(raw_title).lower()):
+                    continue
+                if clean_h.lower() not in seen_h:
                     seen_h.add(clean_h.lower())
                     note_parts.append(f"Listed as: {clean_h}")
                 if len(seen_h) >= 2:
                     break
-        src_snip = compact_snippet(src.get("text", ""), 180)
+        src_snip = YT_BOILERPLATE_RE.sub("", compact_snippet(src.get("text", ""), 180)).strip()
+        src_snip = re.sub(r"^YouTube\s+", "", src_snip, flags=re.IGNORECASE).strip()
+        if src_snip.lower() == raw_title.lower():
+            src_snip = ""
         if src_snip and len(src_snip) > 6 and "310 Systemic" not in src_snip and "Pinned post for all" not in src_snip and "Systemic pathology play list" not in src_snip:
             note_parts.append(src_snip)
         elif not note_parts:
@@ -801,7 +907,7 @@ def main() -> None:
             mod_id, rtype, sec_title = classify_text_to_module(
                 f"{v_title} {pl_title}", is_doc=False, is_yt=True
             )
-            note = f"Lecture #{pv.get('index', '')} from playlist \"{pl_title}\" by {pl.get('author_name') or 'Dr. Eman Khaled'}."
+            note = f"Lecture #{pv.get('index', '')} from playlist \"{pl_title}\"."
             cohort = infer_cohort(f"{v_title} {pl_title}", src.get("date", ""))
             pl_short = pl_title if len(pl_title) <= 36 else pl_title[:35].rstrip() + "…"
             push_item(
@@ -870,11 +976,12 @@ def main() -> None:
         other_ch_dups = [x for x in group_sorted[1:] if x["channel"] != ch]
 
         if is_audio_doc:
-            display_title = cap[:85] if cap else f"Dr. Eman Audio Recording ({human_channel_name(ch)} #{m['id']})"
+            by_id_map = gp_by_id if ch == "generalpatheman" else sy_by_id
+            display_title = cap[:85] if cap else infer_neighbor_topic(by_id_map, m, "Audio Revision")
             mod_id, rtype, sec_title = classify_text_to_module(display_title + " " + cap, is_doc=False, is_voice=True)
             if mod_id == "schedules-notices":
                 mod_id, rtype, sec_title = "voice-notes", "voice", "Lecture & Revision Audio Recordings"
-            ctx = cap if cap else f"Audio recording in {human_channel_name(ch)} (post #{m['id']}). Open in Telegram to listen."
+            ctx = cap if cap else f"Audio recording shared by Dr. Eman Khaled in {human_channel_name(ch)}."
         else:
             display_title = clean_doc_title(raw_dtitle, cap)
             mod_id, rtype, sec_title = classify_text_to_module(f"{display_title} {raw_dtitle} {cap}", is_doc=True)
@@ -888,8 +995,8 @@ def main() -> None:
                 others2 = ", ".join(f"{human_channel_name(x['channel'])} #{x['id']}" for x in other_ch_dups[:4])
                 ctx_parts.append(f"Also shared in {others2}.")
             if not ctx_parts:
-                ctx_parts.append(f"File ({doc.get('size') or 'document'}) in {human_channel_name(ch)}. Open in Telegram to download.")
-            ctx = " ".join(ctx_parts)
+                ctx_parts.append("Downloadable study file shared by Dr. Eman Khaled.")
+            ctx = "\n".join(ctx_parts)
 
         # Include companion Google Drive answer folder + cross-channel reposts
         rel_links = []
@@ -979,8 +1086,12 @@ def main() -> None:
         # B. Native Telegram Videos
         if mt == "video":
             cap = compact_snippet(txt, 200)
-            t = cap[:85] if cap else f"Telegram Video Lecture (GP #{m['id']})"
-            mod_id, _, sec_t = classify_text_to_module(cap, is_doc=False)
+            if m["id"] == 1249:
+                t = "Blood Flow Questions — Student Recording (From Q20)"
+                cap = "Continuation recording covering Blood Flow questions from Q20 to the end."
+            else:
+                t = cap[:85] if cap else infer_neighbor_topic(gp_by_id, m, "Video Lecture")
+            mod_id, _, sec_t = classify_text_to_module(f"{t} {cap}", is_doc=False)
             if mod_id == "schedules-notices":
                 mod_id, sec_t = "module-orientation", "Telegram Video Lectures & Recordings"
             push_item(
@@ -1088,6 +1199,9 @@ def main() -> None:
         # E. Important Board / Diagram photos with captions
         if mt == "photo" and (txt or m["id"] in (2069, 2079, 2088)):
             cap = compact_snippet(txt, 190)
+            # Skip non-educational thank-you photo post
+            if m["id"] == 577 or "شكرا لكل رسايلكم" in cap:
+                continue
             title = cap[:85] if cap else f"Lecture Board / Photo (GP #{m['id']})"
             if m["id"] == 2069:
                 title = "Board Photo — Respiratory Revision Part 1 (2027)"
@@ -1188,8 +1302,8 @@ def main() -> None:
                 }
             )
         elif mt == "video":
-            t = compact_snippet(txt, 85) if txt else f"Dr. Eman Video Lecture (SY #{m['id']})"
-            mod_id, _, sec_t = classify_text_to_module(txt, is_doc=False)
+            t = compact_snippet(txt, 85) if txt else infer_neighbor_topic(sy_by_id, m, "Video Lecture")
+            mod_id, _, sec_t = classify_text_to_module(f"{t} {txt}", is_doc=False)
             if mod_id == "schedules-notices":
                 mod_id, sec_t = "module-orientation", "Telegram Video Explanations"
             push_item(
@@ -1214,11 +1328,12 @@ def main() -> None:
             )
         elif any("zoom.us/rec/" in lk["url"] for lk in links):
             rec_url = next(lk["url"] for lk in links if "zoom.us/rec/" in lk["url"])
+            z_note = compact_snippet(txt, 260) or "Recorded Zoom revision shared by Dr. Eman Khaled."
             push_item(
                 {
                     "id": f"sy-zoom-{m['id']}",
-                    "title": f"Zoom Revision Recording (SY #{m['id']}): {compact_snippet(txt, 60) or 'Systemic Exam Night'}",
-                    "context_note": compact_snippet(txt, 260) or "Recorded Zoom revision shared by Dr. Eman Khaled.",
+                    "title": "Zoom Revision Recording — Systemic Exam Night",
+                    "context_note": z_note,
                     "primary_url": rec_url,
                     "type": "exam_night",
                     "module": "exam-night",
@@ -1231,7 +1346,7 @@ def main() -> None:
                     "tags": ["Zoom Recording", "Exam Night", "2026/27"],
                     "cohort": "2026/27",
                     "is_high_yield": True,
-                    "related_links": [{"label": f"TG Post #{m['id']}", "url": m["url"], "type": "link"}],
+                    "related_links": [],
                 }
             )
         # Skip old cohort polls — keep only official orientation videos, Zoom recordings & lecture videos

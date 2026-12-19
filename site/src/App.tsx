@@ -3,8 +3,10 @@ import {
   Activity,
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
   BookOpen,
   Calendar,
+  Check,
   Compass,
   ExternalLink,
   FileText,
@@ -12,6 +14,7 @@ import {
   Headphones,
   Home,
   LayoutGrid,
+  Link2,
   List,
   ListVideo,
   Microscope,
@@ -153,10 +156,68 @@ export default function App() {
   const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
   const [localSearch, setLocalSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
+    const onScroll = () => {
+      setShowBackToTop(window.scrollY > 450);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const handleCopyLink = () => {
+    const url = typeof window !== 'undefined' ? window.location.href : '';
+    if (!url) return;
+    const markCopied = () => {
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 1800);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(url).then(markCopied).catch(() => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          markCopied();
+        } catch {
+          // ignore
+        }
+      });
+    } else {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        markCopied();
+      } catch {
+        // ignore
+      }
+    }
+  };
+
+  const scrollToSection = (secAnchorId: string) => {
+    const el = document.getElementById(secAnchorId);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+    root.setAttribute('data-theme', theme);
     saveTheme(theme);
+    const raf = requestAnimationFrame(() => {
+      requestAnimationFrame(() => root.classList.remove('theme-switching'));
+    });
+    return () => cancelAnimationFrame(raf);
   }, [theme]);
 
   useEffect(() => {
@@ -164,6 +225,7 @@ export default function App() {
       setPage(parseHash(window.location.hash));
       setFilterGroup('all');
       setLocalSearch('');
+      window.scrollTo({ top: 0, behavior: 'auto' });
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -208,7 +270,7 @@ export default function App() {
     if (typeof window !== 'undefined' && window.location.hash !== nextHash) {
       window.location.hash = nextHash;
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const activeTrack =
@@ -251,6 +313,20 @@ export default function App() {
   const isBooksActive =
     (page.kind === 'track' || page.kind === 'module') && page.trackId === 'books-files';
   const isModulesActive = page.kind === 'modules';
+  const isBottomModulesActive =
+    page.kind === 'modules' ||
+    ((page.kind === 'track' || page.kind === 'module') &&
+      !isPlaylistsActive &&
+      !isPracticalActive);
+
+  const mobileHeaderTitle =
+    page.kind === 'modules'
+      ? 'All Modules'
+      : page.kind === 'module' && activeModule
+        ? activeModule.short_title || activeModule.title
+        : page.kind === 'track' && activeTrack
+          ? activeTrack.short_title || activeTrack.title
+          : 'KA Pathology Index';
 
   return (
     <div>
@@ -273,7 +349,9 @@ export default function App() {
               <Microscope size={18} />
             </span>
             <span className="brand-text">
-              <span className="brand-title">KA Pathology Index</span>
+              <span className="brand-title">
+                {isMobile && page.kind !== 'home' ? mobileHeaderTitle : 'KA Pathology Index'}
+              </span>
               <span className="brand-sub">Dr. Eman Khaled</span>
             </span>
           </button>
@@ -591,16 +669,27 @@ export default function App() {
         {page.kind === 'track' && activeTrack && (
           <>
             <div className="module-banner">
-              <div className="module-breadcrumb">
-                <button type="button" onClick={() => navigate({ kind: 'home' })}>
-                  Home
+              <div className="module-banner-top">
+                <div className="module-breadcrumb">
+                  <button type="button" onClick={() => navigate({ kind: 'home' })}>
+                    Home
+                  </button>
+                  <span>/</span>
+                  <button type="button" onClick={() => navigate({ kind: 'modules' })}>
+                    Modules
+                  </button>
+                  <span>/</span>
+                  <span>{activeTrack.short_title}</span>
+                </div>
+                <button
+                  type="button"
+                  className={`copy-link-btn ${copiedLink ? 'copied' : ''}`}
+                  onClick={handleCopyLink}
+                  aria-label="Copy link to this track"
+                >
+                  {copiedLink ? <Check size={13} /> : <Link2 size={13} />}
+                  <span>{copiedLink ? 'Copied' : 'Copy link'}</span>
                 </button>
-                <span>/</span>
-                <button type="button" onClick={() => navigate({ kind: 'modules' })}>
-                  Modules
-                </button>
-                <span>/</span>
-                <span>{activeTrack.short_title}</span>
               </div>
               <h1 className="module-title">{activeTrack.title}</h1>
               <p className="module-desc">{activeTrack.description}</p>
@@ -684,54 +773,106 @@ export default function App() {
               </div>
             </div>
 
-            {activeTrack.modules.map((mod) =>
-              mod.sections.map((sec) => {
-                const filtered = sec.items.filter(filterItem);
-                if (filtered.length === 0) return null;
-                return (
-                  <section key={`${mod.id}-${sec.id}`} className="section-block">
-                    <div className="section-block-head">
-                      <h2 className="section-block-title">
-                        {(() => {
-                          const modLabel = mod.short_title || mod.title;
-                          const secLow = sec.title.toLowerCase();
-                          const prefixNeeded =
-                            activeTrack.modules.length > 1 &&
-                            !secLow.includes(modLabel.toLowerCase()) &&
-                            !secLow.includes(modLabel.split(' ')[0].toLowerCase());
-                          return prefixNeeded ? `${modLabel} — ${sec.title}` : sec.title;
-                        })()}
-                      </h2>
-                      <span className="track-count-badge">{filtered.length}</span>
+            {(() => {
+              const visibleSections = activeTrack.modules.flatMap((mod) =>
+                mod.sections
+                  .map((sec) => {
+                    const filtered = sec.items.filter(filterItem);
+                    if (filtered.length === 0) return null;
+                    const modLabel = mod.short_title || mod.title;
+                    const secLow = sec.title.toLowerCase();
+                    const prefixNeeded =
+                      activeTrack.modules.length > 1 &&
+                      !secLow.includes(modLabel.toLowerCase()) &&
+                      !secLow.includes(modLabel.split(' ')[0].toLowerCase());
+                    const heading = prefixNeeded ? `${modLabel} — ${sec.title}` : sec.title;
+                    return {
+                      anchorId: `sec-${mod.id}-${sec.id}`,
+                      key: `${mod.id}-${sec.id}`,
+                      heading,
+                      shortLabel: sec.title,
+                      filtered,
+                    };
+                  })
+                  .filter(Boolean) as {
+                  anchorId: string;
+                  key: string;
+                  heading: string;
+                  shortLabel: string;
+                  filtered: ResourceItem[];
+                }[]
+              );
+              const titleCounts = new Map<string, number>();
+              for (const vs of visibleSections) {
+                titleCounts.set(vs.shortLabel, (titleCounts.get(vs.shortLabel) ?? 0) + 1);
+              }
+              return (
+                <>
+                  {visibleSections.length >= 2 && (
+                    <div className="jump-sec-row" aria-label="Jump to section">
+                      <span className="jump-sec-label">Jump to:</span>
+                      {visibleSections.map((vs) => {
+                        const isDup = (titleCounts.get(vs.shortLabel) ?? 0) > 1;
+                        const pillLabel = isDup ? vs.heading : vs.shortLabel;
+                        return (
+                          <button
+                            key={vs.key}
+                            type="button"
+                            className="jump-sec-pill"
+                            onClick={() => scrollToSection(vs.anchorId)}
+                          >
+                            {pillLabel} ({vs.filtered.length})
+                          </button>
+                        );
+                      })}
                     </div>
-                    <ResourceList items={filtered} viewMode={effectiveViewMode} />
-                  </section>
-                );
-              })
-            )}
+                  )}
+                  {visibleSections.map((vs) => (
+                    <section key={vs.key} id={vs.anchorId} className="section-block jump-target">
+                      <div className="section-block-head">
+                        <h2 className="section-block-title">{vs.heading}</h2>
+                        <span className="track-count-badge">{vs.filtered.length}</span>
+                      </div>
+                      <ResourceList items={vs.filtered} viewMode={effectiveViewMode} />
+                    </section>
+                  ))}
+                </>
+              );
+            })()}
           </>
         )}
 
         {page.kind === 'module' && activeTrack && activeModule && (
           <>
             <div className="module-banner">
-              <div className="module-breadcrumb">
-                <button type="button" onClick={() => navigate({ kind: 'home' })}>
-                  Home
-                </button>
-                <span>/</span>
-                <button type="button" onClick={() => navigate({ kind: 'modules' })}>
-                  Modules
-                </button>
-                <span>/</span>
+              <div className="module-banner-top">
+                <div className="module-breadcrumb">
+                  <button type="button" onClick={() => navigate({ kind: 'home' })}>
+                    Home
+                  </button>
+                  <span>/</span>
+                  <button type="button" onClick={() => navigate({ kind: 'modules' })}>
+                    Modules
+                  </button>
+                  <span>/</span>
+                  <button
+                    type="button"
+                    onClick={() => navigate({ kind: 'track', trackId: activeTrack.id })}
+                  >
+                    {activeTrack.short_title}
+                  </button>
+                  <span>/</span>
+                  <span>{activeModule.short_title || activeModule.title}</span>
+                </div>
                 <button
                   type="button"
-                  onClick={() => navigate({ kind: 'track', trackId: activeTrack.id })}
+                  className={`copy-link-btn ${copiedLink ? 'copied' : ''}`}
+                  onClick={handleCopyLink}
+                  aria-label="Copy link to this module"
                 >
-                  {activeTrack.short_title}
+                  {copiedLink ? <Check size={13} /> : <Link2 size={13} />}
+                  <span>{copiedLink ? 'Copied' : 'Copy link'}</span>
                 </button>
-                <span>/</span>
-                <span>{activeModule.short_title || activeModule.title}</span>
               </div>
               <h1 className="module-title">{activeModule.title}</h1>
               <p className="module-desc">{activeModule.description}</p>
@@ -746,18 +887,22 @@ export default function App() {
                 >
                   All {activeTrack.short_title}
                 </button>
-                {activeTrack.modules.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    className={`filter-chip ${m.id === activeModule.id ? 'active' : ''}`}
-                    onClick={() =>
-                      navigate({ kind: 'module', trackId: activeTrack.id, moduleId: m.id })
-                    }
-                  >
-                    {m.short_title || m.title} ({m.item_count})
-                  </button>
-                ))}
+                {activeTrack.modules.map((m) => {
+                  const lbl = m.short_title || m.title;
+                  const hasCount = new RegExp(`\\b${m.item_count}\\b`).test(lbl);
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      className={`filter-chip ${m.id === activeModule.id ? 'active' : ''}`}
+                      onClick={() =>
+                        navigate({ kind: 'module', trackId: activeTrack.id, moduleId: m.id })
+                      }
+                    >
+                      {hasCount ? lbl : `${lbl} (${m.item_count})`}
+                    </button>
+                  );
+                })}
               </div>
             )}
 
@@ -815,19 +960,47 @@ export default function App() {
               </div>
             </div>
 
-            {activeModule.sections.map((sec) => {
-              const filtered = sec.items.filter(filterItem);
-              if (filtered.length === 0) return null;
+            {(() => {
+              const visibleSections = activeModule.sections
+                .map((sec) => {
+                  const filtered = sec.items.filter(filterItem);
+                  if (filtered.length === 0) return null;
+                  return { anchorId: `sec-${sec.id}`, sec, filtered };
+                })
+                .filter(Boolean) as {
+                anchorId: string;
+                sec: (typeof activeModule.sections)[number];
+                filtered: ResourceItem[];
+              }[];
               return (
-                <section key={sec.id} className="section-block">
-                  <div className="section-block-head">
-                    <h2 className="section-block-title">{sec.title}</h2>
-                    <span className="track-count-badge">{filtered.length}</span>
-                  </div>
-                  <ResourceList items={filtered} viewMode={effectiveViewMode} />
-                </section>
+                <>
+                  {visibleSections.length >= 2 && (
+                    <div className="jump-sec-row" aria-label="Jump to section">
+                      <span className="jump-sec-label">Jump to:</span>
+                      {visibleSections.map((vs) => (
+                        <button
+                          key={vs.sec.id}
+                          type="button"
+                          className="jump-sec-pill"
+                          onClick={() => scrollToSection(vs.anchorId)}
+                        >
+                          {vs.sec.title} ({vs.filtered.length})
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {visibleSections.map((vs) => (
+                    <section key={vs.sec.id} id={vs.anchorId} className="section-block jump-target">
+                      <div className="section-block-head">
+                        <h2 className="section-block-title">{vs.sec.title}</h2>
+                        <span className="track-count-badge">{vs.filtered.length}</span>
+                      </div>
+                      <ResourceList items={vs.filtered} viewMode={effectiveViewMode} />
+                    </section>
+                  ))}
+                </>
               );
-            })}
+            })()}
           </>
         )}
 
@@ -838,7 +1011,7 @@ export default function App() {
             {catalog.stats.date_span_gp}) &amp; Systemic 198 Group ({catalog.stats.date_span_sy}).
           </div>
           <div>
-            Last synced: <span className="mono">{formatShortDate(catalog.generated_at)}</span> ·{' '}
+            Last synced: <span className="footer-date">{formatShortDate(catalog.generated_at)}</span> ·{' '}
             <a
               href="https://github.com/mohamedelsaadany-art/ka-pathology-index"
               target="_blank"
@@ -862,7 +1035,7 @@ export default function App() {
         </button>
         <button
           type="button"
-          className={`bottom-nav-btn ${isModulesActive && !searchOpen ? 'active' : ''}`}
+          className={`bottom-nav-btn ${isBottomModulesActive && !searchOpen ? 'active' : ''}`}
           onClick={() => navigate({ kind: 'modules' })}
         >
           <BookOpen size={20} />
@@ -895,6 +1068,18 @@ export default function App() {
           <span>Search</span>
         </button>
       </nav>
+
+      {showBackToTop && !searchOpen && (
+        <button
+          type="button"
+          className="back-to-top-btn"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Back to top"
+          title="Back to top"
+        >
+          <ArrowUp size={18} />
+        </button>
+      )}
 
       <CommandSearch
         open={searchOpen}

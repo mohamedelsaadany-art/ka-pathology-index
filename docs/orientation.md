@@ -8,29 +8,16 @@ Start here: module introductions, how to study pathology, how to use the microsc
 
 _310 Systemic 2027 orientation videos, study roadmaps, microscope guide, and case-solving tips._
 
-### Telegram Video Lectures & Recordings (19)
+### Telegram Video Lectures & Recordings (6)
 
 | Title & Context | Type | Details | Links |
 | :--- | :--- | :--- | :--- |
-| **[Telegram Video Lecture (GP #2025)](https://t.me/generalpatheman/2025)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 17:42 · 2026-09-21 | [Source #2025](https://t.me/generalpatheman/2025) |
 | **[P2: Pathology Theory](https://t.me/generalpatheman/2009)**<br><sub>P2: Pathology Theory</sub> | `video` | 12:32 · 2026-09-13 | [Source #2009](https://t.me/generalpatheman/2009) |
-| **[Telegram Video Lecture (GP #1905)](https://t.me/generalpatheman/1905)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 1:30 · 2026-05-21 | [Source #1905](https://t.me/generalpatheman/1905) |
-| **[Telegram Video Lecture (GP #1771)](https://t.me/generalpatheman/1771)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 7:03 · 2026-04-10 | [Source #1771](https://t.me/generalpatheman/1771) |
-| **[Telegram Video Lecture (GP #1774)](https://t.me/generalpatheman/1774)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 3:26 · 2026-04-10 | [Source #1774](https://t.me/generalpatheman/1774) |
-| **[Telegram Video Lecture (GP #1603)](https://t.me/generalpatheman/1603)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 10:14 · 2026-02-27 | [Source #1603](https://t.me/generalpatheman/1603) |
-| **[Telegram Video Lecture (GP #1605)](https://t.me/generalpatheman/1605)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 10:14 · 2026-02-27 | [Source #1605](https://t.me/generalpatheman/1605) |
-| **[Telegram Video Lecture (GP #1505)](https://t.me/generalpatheman/1505)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 9:31 · 2026-02-09 | [Source #1505](https://t.me/generalpatheman/1505) |
-| **[Telegram Video Lecture (GP #1508)](https://t.me/generalpatheman/1508)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 9:31 · 2026-02-09 | [Source #1508](https://t.me/generalpatheman/1508) |
-| **[Telegram Video Lecture (GP #1455)](https://t.me/generalpatheman/1455)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 2:19:25 · 2026-01-10 | [Source #1455](https://t.me/generalpatheman/1455) |
-| **[Telegram Video Lecture (GP #1404)](https://t.me/generalpatheman/1404)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 1:06 · 2026-01-04 | [Source #1404](https://t.me/generalpatheman/1404) |
-| **[يا دكتور دا اخر جزء بس من اول سؤال ٢٠ في ال blood لغاية الاخر بسمة بس راحت تنام فسجلت](https://t.me/generalpatheman/1249)**<br><sub>يا دكتور دا اخر جزء بس من اول سؤال ٢٠ في ال blood لغاية الاخر بسمة بس راحت تنام فسجلته انا</sub> | `video` | 39:00 · 2025-12-19 | [Source #1249](https://t.me/generalpatheman/1249) |
-| **[Telegram Video Lecture (GP #1079)](https://t.me/generalpatheman/1079)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 17:59 · 2025-11-16 | [Source #1079](https://t.me/generalpatheman/1079) |
-| **[Telegram Video Lecture (GP #1066)](https://t.me/generalpatheman/1066)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 6:33 · 2025-11-10 | [Source #1066](https://t.me/generalpatheman/1066) |
-| **[Telegram Video Lecture (GP #1045)](https://t.me/generalpatheman/1045)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 14:45 · 2025-11-04 | [Source #1045](https://t.me/generalpatheman/1045) |
-| **[Telegram Video Lecture (GP #1008)](https://t.me/generalpatheman/1008)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 3:58 · 2025-10-25 | [Source #1008](https://t.me/generalpatheman/1008) |
+| **[Dr. Eman Video Lecture (GP #1905)](https://t.me/generalpatheman/1905)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 1:30 · 2026-05-21 | [Source #1905](https://t.me/generalpatheman/1905) |
+| **[Dr. Eman Video Lecture (GP #1066)](https://t.me/generalpatheman/1066)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 6:33 · 2025-11-10 | [Source #1066](https://t.me/generalpatheman/1066) |
 | **[Allergic nasal polyp](https://t.me/generalpatheman/963)**<br><sub>Allergic nasal polyp</sub> | `video` | 0:28 · 2025-10-10 | [Source #963](https://t.me/generalpatheman/963) |
-| **[Telegram Video Lecture (GP #948)](https://t.me/generalpatheman/948)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 12:52 · 2025-10-05 | [Source #948](https://t.me/generalpatheman/948) |
-| **[Telegram Video Lecture (GP #893)](https://t.me/generalpatheman/893)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 13:22 · 2025-09-24 | [Source #893](https://t.me/generalpatheman/893) |
+| **[Dr. Eman Video Lecture (GP #948)](https://t.me/generalpatheman/948)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 12:52 · 2025-10-05 | [Source #948](https://t.me/generalpatheman/948) |
+| **[Dr. Eman Video Lecture (GP #893)](https://t.me/generalpatheman/893)**<br><sub>Native Telegram video post. Open on Telegram to watch.</sub> | `video` | 13:22 · 2025-09-24 | [Source #893](https://t.me/generalpatheman/893) |
 
 ### 310 Systemic Pathology 2027 Orientation (3)
 
@@ -45,7 +32,7 @@ _310 Systemic 2027 orientation videos, study roadmaps, microscope guide, and cas
 | Title & Context | Type | Details | Links |
 | :--- | :--- | :--- | :--- |
 | **[Lymphoid Histo & Practical Exam Orientation](https://www.youtube.com/watch?v=wHNXxuLwjg8)**<br><sub>Dr. Eman Khaled lecture video on YouTube.</sub> | `orientation` | 33:02 · 2025-11-26 | [Source #868](https://t.me/generalpatheman/868) |
-| **[how to use microscope for histopathology exam](https://www.youtube.com/watch?v=n1b98WnuqTI)**<br><sub>Listed as: How to use microscope</sub> | `orientation` | 5:38 · 2022-06-05 | [Source #1515](https://t.me/generalpatheman/1515) · [Main Pathology Channel #894](https://t.me/generalpatheman/894) · [Main Pathology Channel #1380](https://t.me/generalpatheman/1380) · [Main Pathology Channel #1382](https://t.me/generalpatheman/1382) · [Main Pathology Channel #1460](https://t.me/generalpatheman/1460) |
+| **[How to Use the Microscope for Histopathology Exam](https://www.youtube.com/watch?v=n1b98WnuqTI)**<br><sub>Listed as: How to use microscope</sub> | `orientation` | 5:38 · 2022-06-05 | [Source #1515](https://t.me/generalpatheman/1515) · [Main Pathology Channel #894](https://t.me/generalpatheman/894) · [Main Pathology Channel #1380](https://t.me/generalpatheman/1380) · [Main Pathology Channel #1382](https://t.me/generalpatheman/1382) · [Main Pathology Channel #1460](https://t.me/generalpatheman/1460) |
 
 ### Forms, Discord & Live Tools (1)
 
@@ -73,24 +60,24 @@ _Complete ordered playlists from SYMPHONY OF PINK AND PURPLE — expand any play
 
 | Title & Context | Type | Details | Links |
 | :--- | :--- | :--- | :--- |
-| **[208 EOM revision](https://www.youtube.com/playlist?list=PLHM_2KJJH34HSnVVZOF8OLRV-L7vkVcXq)**<br><sub>Includes: General pathology Revision for MCQ, Part 1, General pathology Revision for MCQ, Part 2, General pathology exam night Revision for mcq (+1 more)</sub> | `playlist` | 12h 51m total · 4 vids · 2026-04-28 | [Source #1842](https://t.me/generalpatheman/1842) · [Original Telegram Post](https://t.me/generalpatheman/1842) |
+| **[208 EOM Revision](https://www.youtube.com/playlist?list=PLHM_2KJJH34HSnVVZOF8OLRV-L7vkVcXq)**<br><sub>Includes: General pathology Revision for MCQ, Part 1, General pathology Revision for MCQ, Part 2, General pathology exam night Revision for mcq (+1 more)</sub> | `playlist` | 12h 51m total · 4 vids · 2026-04-28 | [Source #1842](https://t.me/generalpatheman/1842) · [Original Telegram Post](https://t.me/generalpatheman/1842) |
 | **[CVS](https://www.youtube.com/playlist?list=PLHM_2KJJH34H3ef-RfzNnLZx4VFKGxGjd)**<br><sub>Includes: Blood 1, Blood vessels 2, Cardio part 1 (+8 more)</sub> | `playlist` | 6h 32m total · 11 vids · 2026-05-08 | [Source #1859](https://t.me/generalpatheman/1859) · [Original Telegram Post](https://t.me/generalpatheman/1859) |
-| **[Exam Night Play List](https://www.youtube.com/playlist?list=PLHM_2KJJH34Hk2YOUVQ5Nmkg5eMafpUKH)**<br><sub>Includes: Bone FINAL Revision Dr Eman Khaled 24-25, Female FINAL Revision Dr Eman Khaled 24-25, Renal FINAL Revision Dr Eman Khaled 24-25 (+7 more)</sub> | `playlist` | 10h 6m total · 10 vids · 2025-12-20 | [Source #1255](https://t.me/generalpatheman/1255) · [Original Telegram Post](https://t.me/generalpatheman/1255) |
+| **[Exam Night Playlist](https://www.youtube.com/playlist?list=PLHM_2KJJH34Hk2YOUVQ5Nmkg5eMafpUKH)**<br><sub>Includes: Bone FINAL Revision Dr Eman Khaled 24-25, Female FINAL Revision Dr Eman Khaled 24-25, Renal FINAL Revision Dr Eman Khaled 24-25 (+7 more)</sub> | `playlist` | 10h 6m total · 10 vids · 2025-12-20 | [Source #1255](https://t.me/generalpatheman/1255) · [Original Telegram Post](https://t.me/generalpatheman/1255) |
+| **[Exam Night Quick Recordings](https://www.youtube.com/playlist?list=PLU9EI4oLDHG4)**<br><sub>Includes: Respiratory quick night exam revision to the point, GIT quick exam night revision, Liver, exam night quick revision (+4 more)</sub> | `playlist` | 3h 36m total · 7 vids · 2026-10-05 | [Source #1307](https://t.me/systmic198/1307) · [Original Telegram Post](https://t.me/systmic198/1307) |
 | **[General pathology 2025](https://www.youtube.com/playlist?list=PLHM_2KJJH34HXwp2TaYPjFlheJk-KkecL)**<br><sub>Includes: Inflammation part 1 Dr Eman Khaled 24-25, Inflammation part 2 Dr Eman Khaled 24-25, Inflammation part 3 Dr Eman khaled 24-25 (+28 more)</sub> | `playlist` | 45h 39m total · 31 vids · 2025-05-25 | [Source #579](https://t.me/generalpatheman/579) · [Original Telegram Post](https://t.me/generalpatheman/579) |
-| **[General pathology 2026](https://www.youtube.com/playlist?list=PLHM_2KJJH34Ex1xAM67U8YPAT8SubLmHx)**<br><sub>Includes: General Pathology Inflammation 1st lecture (2026), General Pathology Inflammation 2nd lecture (2026), General Pathology Inflammation 3rd and final lecture + revision o…</sub> | `playlist` | 41h 0m total · 28 vids · 2026-03-14 | [Source #1675](https://t.me/generalpatheman/1675) · [Original Telegram Post](https://t.me/generalpatheman/1675) |
-| **[General pathology crash course 2026](https://www.youtube.com/playlist?list=PLHM_2KJJH34HBQebZtFuUVpImLSvR7iho)**<br><sub>Includes: Neoplasia 1 crash course, 2026.</sub> | `playlist` | 1h 47m total · 1 vids · 2026-04-12 | [Source #1796](https://t.me/generalpatheman/1796) · [Original Telegram Post](https://t.me/generalpatheman/1796) |
-| **[Practical general pathology 2025](https://www.youtube.com/playlist?list=PLHM_2KJJH34HVfB2Fby1J_YC_HWXr2pHK)**<br><sub>Includes: Exam Night Practical Revision (General + CVS), CVS Practical (Slides - Jars) 2025, Data show & microscopic slides revision, general pathology 2025 (+4 more)</sub> | `playlist` | 12h 18m total · 7 vids · 2025-05-01 | [Source #332](https://t.me/generalpatheman/332) · [Original Telegram Post](https://t.me/generalpatheman/332) |
+| **[General Pathology 2026](https://www.youtube.com/playlist?list=PLHM_2KJJH34Ex1xAM67U8YPAT8SubLmHx)**<br><sub>Includes: General Pathology Inflammation 1st lecture (2026), General Pathology Inflammation 2nd lecture (2026), General Pathology Inflammation 3rd and final lecture + revision o…</sub> | `playlist` | 41h 0m total · 28 vids · 2026-03-14 | [Source #1675](https://t.me/generalpatheman/1675) · [Original Telegram Post](https://t.me/generalpatheman/1675) |
+| **[General Pathology Crash Course 2026](https://www.youtube.com/playlist?list=PLHM_2KJJH34HBQebZtFuUVpImLSvR7iho)**<br><sub>Includes: Neoplasia 1 crash course, 2026.</sub> | `playlist` | 1h 47m total · 1 vids · 2026-04-12 | [Source #1796](https://t.me/generalpatheman/1796) · [Original Telegram Post](https://t.me/generalpatheman/1796) |
+| **[Practical General Pathology 2025](https://www.youtube.com/playlist?list=PLHM_2KJJH34HVfB2Fby1J_YC_HWXr2pHK)**<br><sub>Includes: Exam Night Practical Revision (General + CVS), CVS Practical (Slides - Jars) 2025, Data show & microscopic slides revision, general pathology 2025 (+4 more)</sub> | `playlist` | 12h 18m total · 7 vids · 2025-05-01 | [Source #332](https://t.me/generalpatheman/332) · [Original Telegram Post](https://t.me/generalpatheman/332) |
 | **[Practical second year 2026](https://www.youtube.com/playlist?list=PLHM_2KJJH34Gq7pnQhvCoREzxtU4XU-Tc)**<br><sub>Includes: Microscope slides revision, general pathology 208, Practical Lecture 1: GIT system jars (2026), Resp, female, GU jars, practical 2026 (+7 more)</sub> | `playlist` | 15h 30m total · 10 vids · 2026-06-15 | [Source #1959](https://t.me/generalpatheman/1959) · [Original Telegram Post](https://t.me/generalpatheman/1959) |
 | **[Practical Systemic Pathology 198](https://www.youtube.com/playlist?list=PLYi-8JQPg6Ns)**<br><sub>Includes: Respiratory System Histopathology, Respiratory Jars- Dr Eman Khalid, GIT Histopathology Slides-Dr Eman Khalid (+11 more)</sub> | `playlist` | 11h 54m total · 14 vids · 2026-12-12 | [Source #2032](https://t.me/systmic198/2032) · [Original Telegram Post](https://t.me/systmic198/2032) |
 | **[Practical Systemic Pathology 2025/26](https://www.youtube.com/playlist?list=PLHM_2KJJH34EVdnTY3lbZCM8YmC_sttxP)**<br><sub>Includes: Respiratory System Histopathology, Respiratory Jars- Dr Eman Khalid, GIT Histopathology Slides-Dr Eman Khalid (+11 more)</sub> | `playlist` | 12h 16m total · 14 vids · 2026-01-06 | [Source #1419](https://t.me/generalpatheman/1419) · [Original Telegram Post](https://t.me/generalpatheman/1419) |
-| **[Quick recordings](https://www.youtube.com/playlist?list=PLU9EI4oLDHG4)**<br><sub>Includes: Respiratory quick night exam revision to the point, GIT quick exam night revision, Liver, exam night quick revision (+4 more)</sub> | `playlist` | 3h 36m total · 7 vids · 2026-10-05 | [Source #1307](https://t.me/systmic198/1307) · [Original Telegram Post](https://t.me/systmic198/1307) |
 | **[Rapid revision,neoplasia, disorders of blood flow](https://www.youtube.com/playlist?list=PLHM_2KJJH34FOcqjn_bCCFnW7Is5sHelJ)**<br><sub>Includes: General pathology, Revision to the point, Neoplasia part1, General pathology, Revision to the point, Neoplasia part2.</sub> | `playlist` | 1h 57m total · 2 vids · 2025-06-07 | [Source #605](https://t.me/generalpatheman/605) · [Original Telegram Post](https://t.me/generalpatheman/605) |
 | **[Systemic microscopic slides comments](https://www.youtube.com/playlist?list=PLHM_2KJJH34FxSCB7nL6wRJ9qyhnbCyhQ)**<br><sub>Includes: GIT Histopathology Slides-Dr Eman Khalid, Genitourinary slides microscopic comments, Female & Breast Histopathology (+5 more)</sub> | `playlist` | 5h 35m total · 8 vids · 2025-12-27 | [Source #1361](https://t.me/generalpatheman/1361) · [Original Telegram Post](https://t.me/generalpatheman/1361) |
-| **[Systemic pathology 198 KA](https://www.youtube.com/playlist?list=PLH62HPCOeeQ4)**<br><sub>Includes: Lung infections part 1, Lung infections part 2, Obstructive pulmonary diseases (+35 more)</sub> | `playlist` | 40h 17m total · 38 vids · 2026-10-15 | [Source #1363](https://t.me/systmic198/1363) · [Original Telegram Post](https://t.me/systmic198/1363) |
+| **[Systemic Pathology 198 KA](https://www.youtube.com/playlist?list=PLH62HPCOeeQ4)**<br><sub>Includes: Lung infections part 1, Lung infections part 2, Obstructive pulmonary diseases (+35 more)</sub> | `playlist` | 40h 17m total · 38 vids · 2026-10-15 | [Source #1363](https://t.me/systmic198/1363) · [Original Telegram Post](https://t.me/systmic198/1363) |
 | **[Systemic Pathology Microscopic Slides Revision 25/26](https://www.youtube.com/playlist?list=PLHM_2KJJH34F9bkKKY1UOpFwsu-JsL30z)**<br><sub>Includes: Respiratory microscope revision, GIT microscope revision, Genitourinary microscope revision (+4 more)</sub> | `playlist` | 2h 18m total · 7 vids · 2026-11-13 | [Source #1511](https://t.me/systmic198/1511) · [Original Telegram Post](https://t.me/systmic198/1511) |
 | **[Systemic Practical Crash Course 25/26](https://www.youtube.com/playlist?list=PLHM_2KJJH34EYdPwAjFrIwDT6XcXbDO0b)**<br><sub>Includes: Systemic Histopathology Crash Course, Systemic Jars Crash Course, Practical Q&A.</sub> | `playlist` | 3h 7m total · 3 vids · 2026-01-06 | [Source #1420](https://t.me/generalpatheman/1420) · [Original Telegram Post](https://t.me/generalpatheman/1420) |
 
-<details><summary>Playlist breakdown: 208 EOM revision (4 lectures)</summary>
+<details><summary>Playlist breakdown: 208 EOM Revision (4 lectures)</summary>
 
 1. [General pathology Revision for MCQ, Part 1](https://www.youtube.com/watch?v=YxwJty5ZPKQ) (6:27:15)
 2. [General pathology Revision for MCQ, Part 2](https://www.youtube.com/watch?v=0Co1OY75YXU) (4:35:54)
@@ -115,7 +102,7 @@ _Complete ordered playlists from SYMPHONY OF PINK AND PURPLE — expand any play
 
 </details>
 
-<details><summary>Playlist breakdown: Exam Night Play List (10 lectures)</summary>
+<details><summary>Playlist breakdown: Exam Night Playlist (10 lectures)</summary>
 
 1. [Bone FINAL Revision Dr Eman Khaled 24-25](https://www.youtube.com/watch?v=vA8mBe43CH0) (12:55)
 2. [Female FINAL Revision Dr Eman Khaled 24-25](https://www.youtube.com/watch?v=yzH3A_xGtRI) (41:26)
@@ -127,6 +114,18 @@ _Complete ordered playlists from SYMPHONY OF PINK AND PURPLE — expand any play
 8. [Skin and soft tissue, Genitourinary, gall bladder peritoneum and pancreas, crash course](https://www.youtube.com/watch?v=lvRk2nIjX4I) (1:46:00)
 9. [1# Respiratory System Bubble By Dr. Eman Khaled](https://www.youtube.com/watch?v=JeQzccOzoKg) (1:54:18)
 10. [last pre final exam systemic revision](https://www.youtube.com/watch?v=tIa4kUhq_Vc) (2:25:50)
+
+</details>
+
+<details><summary>Playlist breakdown: Exam Night Quick Recordings (7 lectures)</summary>
+
+1. [Respiratory quick night exam revision to the point](https://www.youtube.com/watch?v=gUisr0qzHp0) (53:06)
+2. [GIT quick exam night revision](https://www.youtube.com/watch?v=oRHqkdNno6Y) (52:34)
+3. [Liver, exam night quick revision](https://www.youtube.com/watch?v=6p8P_G8sn-M) (28:44)
+4. [Genitourinary,  exam night quick revision](https://www.youtube.com/watch?v=_ecrrX3qkjM) (9:57)
+5. [Female, exam night quick revision](https://www.youtube.com/watch?v=l9PlxAU0CQI) (26:32)
+6. [Breast, exam night quick revision](https://www.youtube.com/watch?v=SGm_q4JOh6w) (12:40)
+7. [Kidney, exam night quick revision](https://www.youtube.com/watch?v=MMMXUZcE1Jg) (33:16)
 
 </details>
 
@@ -166,7 +165,7 @@ _Complete ordered playlists from SYMPHONY OF PINK AND PURPLE — expand any play
 
 </details>
 
-<details><summary>Playlist breakdown: General pathology 2026 (28 lectures)</summary>
+<details><summary>Playlist breakdown: General Pathology 2026 (28 lectures)</summary>
 
 1. [General Pathology Inflammation 1st lecture (2026)](https://www.youtube.com/watch?v=EEyFtSYFXjE) (2:03:57)
 2. [General Pathology Inflammation 2nd lecture (2026)](https://www.youtube.com/watch?v=o8pZTsgdc5g) (1:50:30)
@@ -199,13 +198,13 @@ _Complete ordered playlists from SYMPHONY OF PINK AND PURPLE — expand any play
 
 </details>
 
-<details><summary>Playlist breakdown: General pathology crash course 2026 (1 lectures)</summary>
+<details><summary>Playlist breakdown: General Pathology Crash Course 2026 (1 lectures)</summary>
 
 1. [Neoplasia 1 crash course, 2026](https://www.youtube.com/watch?v=B6jUdMO1XLQ) (1:47:55)
 
 </details>
 
-<details><summary>Playlist breakdown: Practical general pathology 2025 (7 lectures)</summary>
+<details><summary>Playlist breakdown: Practical General Pathology 2025 (7 lectures)</summary>
 
 1. [Exam Night Practical Revision (General + CVS)](https://www.youtube.com/watch?v=b8Oi7mH1Tfo) (1:51:46)
 2. [CVS Practical (Slides - Jars) 2025](https://www.youtube.com/watch?v=xsRHmnhu_j8) (1:42:02)
@@ -270,18 +269,6 @@ _Complete ordered playlists from SYMPHONY OF PINK AND PURPLE — expand any play
 
 </details>
 
-<details><summary>Playlist breakdown: Quick recordings (7 lectures)</summary>
-
-1. [Respiratory quick night exam revision to the point](https://www.youtube.com/watch?v=gUisr0qzHp0) (53:06)
-2. [GIT quick exam night revision](https://www.youtube.com/watch?v=oRHqkdNno6Y) (52:34)
-3. [Liver, exam night quick revision](https://www.youtube.com/watch?v=6p8P_G8sn-M) (28:44)
-4. [Genitourinary,  exam night quick revision](https://www.youtube.com/watch?v=_ecrrX3qkjM) (9:57)
-5. [Female, exam night quick revision](https://www.youtube.com/watch?v=l9PlxAU0CQI) (26:32)
-6. [Breast, exam night quick revision](https://www.youtube.com/watch?v=SGm_q4JOh6w) (12:40)
-7. [Kidney, exam night quick revision](https://www.youtube.com/watch?v=MMMXUZcE1Jg) (33:16)
-
-</details>
-
 <details><summary>Playlist breakdown: Rapid revision,neoplasia, disorders of blood flow (2 lectures)</summary>
 
 1. [General pathology, Revision to the point, Neoplasia part1](https://www.youtube.com/watch?v=S-zYu88jheM) (1:08:17)
@@ -302,7 +289,7 @@ _Complete ordered playlists from SYMPHONY OF PINK AND PURPLE — expand any play
 
 </details>
 
-<details><summary>Playlist breakdown: Systemic pathology 198 KA (38 lectures)</summary>
+<details><summary>Playlist breakdown: Systemic Pathology 198 KA (38 lectures)</summary>
 
 1. [Lung infections part 1](https://www.youtube.com/watch?v=oJpwJ0r4YBE) (1:07:34)
 2. [Lung infections part 2](https://www.youtube.com/watch?v=oRy6QXR2hGQ) (34:28)
