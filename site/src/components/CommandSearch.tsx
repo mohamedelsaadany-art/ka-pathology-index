@@ -131,7 +131,7 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Search course index"
+      aria-label="Search module and lecture index"
     >
       <div className="modal-box" onClick={(e) => e.stopPropagation()}>
         <div className="modal-input-row">
@@ -162,7 +162,7 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
           {results.curated.length > 0 && (
             <>
               <div className="search-group-label">
-                {query ? `Course Resources (${results.curated.length})` : 'Quick Access Resources'}
+                {query ? `Lecture & Module Results (${results.curated.length})` : 'Quick Access Lectures & Books'}
               </div>
               {results.curated.map((it) => (
                 <a

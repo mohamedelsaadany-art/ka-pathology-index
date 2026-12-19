@@ -1,10 +1,10 @@
 # Orientation, Study Method & Playlists
 
-Start here: course introductions, how to study pathology, how to use the microscope, and all 16 official YouTube playlists.
+Start here: module introductions, how to study pathology, how to use the microscope, and all 16 official YouTube playlists.
 
 > **Interactive Mobile-First Site:** [https://mohamedelsaadany-art.github.io/ka-pathology-index/](https://mohamedelsaadany-art.github.io/ka-pathology-index/) · **Back to:** [Full Index](INDEX.md) · [README](../README.md)
 
-## Course Orientation & Study Guides
+## Module Orientation & Study Guides
 
 _310 Systemic 2027 orientation videos, study roadmaps, microscope guide, and case-solving tips._
 

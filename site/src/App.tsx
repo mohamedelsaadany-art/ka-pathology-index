@@ -39,14 +39,14 @@ const catalog = catalogRaw as CatalogData;
 
 type PageMode =
   | { kind: 'home' }
-  | { kind: 'courses' }
+  | { kind: 'modules' }
   | { kind: 'track'; trackId: string }
   | { kind: 'module'; trackId: string; moduleId: string };
 
 function parseHash(hashStr: string): PageMode {
   const clean = hashStr.replace(/^#\/?/, '').trim();
   if (!clean || clean === 'home') return { kind: 'home' };
-  if (clean === 'courses') return { kind: 'courses' };
+  if (clean === 'modules' || clean === 'courses') return { kind: 'modules' };
   const parts = clean.split('/');
   if (parts[0] === 'track' && parts[1]) {
     if (catalog.tracks.some((t) => t.id === parts[1])) {
@@ -66,8 +66,8 @@ function toHash(p: PageMode): string {
   switch (p.kind) {
     case 'home':
       return '#home';
-    case 'courses':
-      return '#courses';
+    case 'modules':
+      return '#modules';
     case 'track':
       return `#track/${p.trackId}`;
     case 'module':
@@ -238,7 +238,7 @@ export default function App() {
 
   const handleBack = () => {
     if (page.kind === 'module') navigate({ kind: 'track', trackId: page.trackId });
-    else if (page.kind === 'track') navigate({ kind: 'courses' });
+    else if (page.kind === 'track') navigate({ kind: 'modules' });
     else navigate({ kind: 'home' });
   };
 
@@ -250,7 +250,7 @@ export default function App() {
     (page.kind === 'track' || page.kind === 'module') && page.trackId === 'revisions';
   const isBooksActive =
     (page.kind === 'track' || page.kind === 'module') && page.trackId === 'books-files';
-  const isCoursesActive = page.kind === 'courses';
+  const isModulesActive = page.kind === 'modules';
 
   return (
     <div>
@@ -288,10 +288,10 @@ export default function App() {
             </button>
             <button
               type="button"
-              className={`nav-pill ${isCoursesActive ? 'active' : ''}`}
-              onClick={() => navigate({ kind: 'courses' })}
+              className={`nav-pill ${isModulesActive ? 'active' : ''}`}
+              onClick={() => navigate({ kind: 'modules' })}
             >
-              <BookOpen size={15} /> Courses
+              <BookOpen size={15} /> Modules
             </button>
             <button
               type="button"
@@ -342,7 +342,7 @@ export default function App() {
             type="button"
             className="icon-btn mobile-search-btn"
             onClick={() => setSearchOpen(true)}
-            aria-label="Search course index"
+            aria-label="Search module and lecture index"
           >
             <Search size={17} />
           </button>
@@ -382,7 +382,7 @@ export default function App() {
               </button>
 
               {/* Official Sources — Clear Branded Action Buttons */}
-              <div className="sources-heading">Official Course Sources</div>
+              <div className="sources-heading">Official Lecture Sources</div>
               <div className="source-buttons-grid">
                 {catalog.sources.map((s) => (
                   <a
@@ -408,7 +408,7 @@ export default function App() {
               <div className="stats-strip">
                 <div className="stat-card">
                   <div className="stat-value">{catalog.stats.total_curated_items}</div>
-                  <div className="stat-label">Course Links</div>
+                  <div className="stat-label">Module Links</div>
                 </div>
                 <div className="stat-card">
                   <div className="stat-value">{catalog.stats.total_youtube_videos}</div>
@@ -498,16 +498,16 @@ export default function App() {
               <button
                 type="button"
                 className="big-cta-btn"
-                onClick={() => navigate({ kind: 'courses' })}
+                onClick={() => navigate({ kind: 'modules' })}
               >
-                <BookOpen size={16} /> View All Courses &amp; Chapters <ArrowRight size={16} />
+                <BookOpen size={16} /> View All Modules &amp; Lectures <ArrowRight size={16} />
               </button>
             </div>
 
             {/* Compact Latest Additions (Top 6 only) */}
             <div className="section-header" style={{ marginTop: 18 }}>
               <div>
-                <h2 className="section-title">Latest Course Additions</h2>
+                <h2 className="section-title">Latest Lecture Additions</h2>
                 <p className="section-sub">Most recently published lectures, revisions, and PDFs.</p>
               </div>
             </div>
@@ -525,14 +525,14 @@ export default function App() {
                 className="big-cta-btn secondary"
                 onClick={() => setSearchOpen(true)}
               >
-                <Search size={16} /> Search All {allItems.length} Course Resources
+                <Search size={16} /> Search All {allItems.length} Module Resources
               </button>
             </div>
           </>
         )}
 
-        {/* Dedicated Full Courses & Chapters Page (replaces side panel!) */}
-        {page.kind === 'courses' && (
+        {/* Dedicated Full Modules & Lectures Page (replaces side panel!) */}
+        {page.kind === 'modules' && (
           <>
             <div className="module-banner">
               <div className="module-breadcrumb">
@@ -540,11 +540,11 @@ export default function App() {
                   Home
                 </button>
                 <span>/</span>
-                <span>Courses</span>
+                <span>Modules</span>
               </div>
-              <h1 className="module-title">All Courses &amp; Chapters</h1>
+              <h1 className="module-title">All Modules &amp; Lectures</h1>
               <p className="module-desc">
-                Choose any track or tap a chapter button below to open all paired lectures, playlists, books, whiteboards, and Telegram posts.
+                Choose any module section or tap a topic button below to open all paired lectures, playlists, books, whiteboards, and Telegram posts.
               </p>
             </div>
 
@@ -596,8 +596,8 @@ export default function App() {
                   Home
                 </button>
                 <span>/</span>
-                <button type="button" onClick={() => navigate({ kind: 'courses' })}>
-                  Courses
+                <button type="button" onClick={() => navigate({ kind: 'modules' })}>
+                  Modules
                 </button>
                 <span>/</span>
                 <span>{activeTrack.short_title}</span>
@@ -702,8 +702,8 @@ export default function App() {
                   Home
                 </button>
                 <span>/</span>
-                <button type="button" onClick={() => navigate({ kind: 'courses' })}>
-                  Courses
+                <button type="button" onClick={() => navigate({ kind: 'modules' })}>
+                  Modules
                 </button>
                 <span>/</span>
                 <button
@@ -833,11 +833,11 @@ export default function App() {
         </button>
         <button
           type="button"
-          className={`bottom-nav-btn ${isCoursesActive && !searchOpen ? 'active' : ''}`}
-          onClick={() => navigate({ kind: 'courses' })}
+          className={`bottom-nav-btn ${isModulesActive && !searchOpen ? 'active' : ''}`}
+          onClick={() => navigate({ kind: 'modules' })}
         >
           <BookOpen size={20} />
-          <span>Courses</span>
+          <span>Modules</span>
         </button>
         <button
           type="button"

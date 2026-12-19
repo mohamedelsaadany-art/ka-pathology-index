@@ -132,7 +132,7 @@ _Chapter Q&A PDFs, Patho 310 MCQ PY V2/V3 + Drive answers, Final Exam PDFs, and 
 | **[neoplasia exam](https://t.me/generalpatheman/87)**<br><sub>File (995.6 KB) in Main Pathology Channel. Open in Telegram to download.</sub> | `pdf` | 995.6 KB · 2025-02-23 | [Source #87](https://t.me/generalpatheman/87) |
 | **[inflammation and Repair Exam](https://t.me/generalpatheman/35)**<br><sub>File (20.4 KB) in Main Pathology Channel. Open in Telegram to download.</sub> | `pdf` | 20.4 KB · 2025-02-13 | [Source #35](https://t.me/generalpatheman/35) |
 
-### Additional Course Documents & Handouts (13)
+### Additional Module Documents & Handouts (13)
 
 | Title & Context | Type | Details | Links |
 | :--- | :--- | :--- | :--- |

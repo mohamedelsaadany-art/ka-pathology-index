@@ -137,7 +137,7 @@ def human_channel_name(channel: str) -> str:
 
 def clean_doc_title(name: str, caption: str = "") -> str:
     if not name:
-        return "Course Document"
+        return "Module Document"
     raw_low = re.sub(r"\s+", " ", name.strip().lower().replace("_", " "))
     if raw_low in DOC_TITLE_OVERRIDES:
         return DOC_TITLE_OVERRIDES[raw_low]
@@ -149,7 +149,7 @@ def clean_doc_title(name: str, caption: str = "") -> str:
     t = re.sub(r"(\s*\(\d+\))+$", "", t)
     t = re.sub(r"[_,]+", " ", t)
     t = re.sub(r"\s+", " ", t).strip()
-    return t or "Course Document"
+    return t or "Module Document"
 
 
 PHONE_LATIN_RE = re.compile(r"(?:\+?20[\s-]?)?01[0125](?:[\s-]?\d){8}\b")
@@ -240,10 +240,10 @@ TRACK_DEFS = [
         "id": "orientation",
         "title": "Orientation, Study Method & Playlists",
         "short_title": "Orientation & Playlists",
-        "description": "Start here: course introductions, how to study pathology, how to use the microscope, and all 16 official YouTube playlists.",
+        "description": "Start here: module introductions, how to study pathology, how to use the microscope, and all 16 official YouTube playlists.",
         "icon": "compass",
         "modules": [
-            ("course-orientation", "Course Orientation & Study Guides", "Orientation", "310 Systemic 2027 orientation videos, study roadmaps, microscope guide, and case-solving tips."),
+            ("module-orientation", "Module Orientation & Study Guides", "Orientation", "310 Systemic 2027 orientation videos, study roadmaps, microscope guide, and case-solving tips."),
             ("playlists", "Official YouTube Playlists (All 16)", "All 16 Playlists", "Complete ordered playlists from SYMPHONY OF PINK AND PURPLE — expand any playlist to jump to an exact lecture."),
         ],
     },
@@ -317,7 +317,7 @@ TRACK_DEFS = [
         "id": "community-extras",
         "title": "Voice Notes, Notices, Zoom Recordings & Extras",
         "short_title": "Voices & Notices",
-        "description": "Dr. Eman's voice explanations, course schedules, polls, live session links, and master Telegram index posts.",
+        "description": "Dr. Eman's voice explanations, module schedules, polls, live session links, and master Telegram index posts.",
         "icon": "calendar",
         "modules": [
             ("master-indexes", "Master Telegram Index Posts", "Master Indexes", "Pinned overview posts from @generalpatheman (GP #2085, #1515, #868, #623, #263)."),
@@ -351,7 +351,7 @@ def classify_text_to_module(text: str, is_doc: bool = False, is_yt: bool = False
     is_practical_word = any(k in low for k in ("practical", "histopath", "microscop", "jar", "jars", "data show", "datashow", "slide", "slides", "histo"))
     if is_practical_word and not is_doc:
         if any(k in low for k in ("orientation", "how to use microscope")):
-            return "course-orientation", "orientation", "Practical Orientation & Microscope Basics"
+            return "module-orientation", "orientation", "Practical Orientation & Microscope Basics"
         if any(k in low for k in ("208", "210", "general", "second year", "2nd year", "cvs")):
             sec = "Jars (Gross)" if "jar" in low else ("Microscope Slides & Data Show" if any(x in low for x in ("microscop", "slide", "data show", "datashow", "histo")) else "General & CVS Practical Revisions")
             return "general-practical", ("jars" if "jar" in low else "slides" if any(x in low for x in ("microscop", "slide", "histo")) else "practical"), sec
@@ -369,7 +369,7 @@ def classify_text_to_module(text: str, is_doc: bool = False, is_yt: bool = False
     # 3. Documents classification
     if is_doc:
         if "جدول" in text or "schedule" in low:
-            return "schedules-notices", "pdf", "Schedule & Course PDFs"
+            return "schedules-notices", "pdf", "Schedule & Module PDFs"
         if "pneumonia" in low or "resp" in low and "q&a" not in low and "question" not in low and "practical" not in low and "histopath" not in low:
             return "respiratory", "pdf", "Respiratory Handouts & Notes"
         if "intestin" in low or "sites of lesions" in low:
@@ -406,11 +406,11 @@ def classify_text_to_module(text: str, is_doc: bool = False, is_yt: bool = False
             return "skin-msk", "pdf", "Skin & MSK Notes"
         if any(k in low for k in ("lymph", "endocrin", "cns")):
             return "mcq-chapters", "pdf", "Lymphoid, Endocrine & CNS Notes"
-        return "qa-exams", "pdf", "Additional Course Documents & Handouts"
+        return "qa-exams", "pdf", "Additional Module Documents & Handouts"
 
     # 4. Orientation / case-solving
     if any(k in low for k in ("orientation", "study method", "how to solve a case", "how to use microscope")):
-        return "course-orientation", "orientation", "Orientation & Study Skills"
+        return "module-orientation", "orientation", "Orientation & Study Skills"
 
     # 5. Full revisions & crash courses
     is_rev = any(k in low for k in ("revision", "crash course", "crash 1", "crash 2", "bubble", "final revision", "mcq solving", "cases revision"))
@@ -959,7 +959,7 @@ def main() -> None:
             t = cap[:85] if cap else f"Telegram Video Lecture (GP #{m['id']})"
             mod_id, _, sec_t = classify_text_to_module(cap, is_doc=False)
             if mod_id == "schedules-notices":
-                mod_id, sec_t = "course-orientation", "Telegram Video Lectures & Recordings"
+                mod_id, sec_t = "module-orientation", "Telegram Video Lectures & Recordings"
             push_item(
                 {
                     "id": f"gp-vid-{m['id']}",
@@ -1011,12 +1011,12 @@ def main() -> None:
                 mod_id, rtype, sec_t = "voice-notes", "voice", "Exam Night Audio Revisions"
             else:
                 ctx_override = ""
-                title = clean_lbl if clean_lbl and not clean_lbl.startswith("http") else compact_snippet(txt, 80) or "External Course Resource"
+                title = clean_lbl if clean_lbl and not clean_lbl.startswith("http") else compact_snippet(txt, 80) or "External Lecture Resource"
                 mod_id, rtype, sec_t = classify_text_to_module(f"{title} {txt}", is_doc=False)
                 if "drive.google.com" in u and mod_id == "schedules-notices":
                     mod_id, rtype, sec_t = "growth-neoplasia", "video", "Google Drive Lecture Backups"
                 if "forms.gle" in u or "discord.gg" in u:
-                    mod_id, rtype, sec_t = "course-orientation", "link", "Forms, Discord & Live Tools"
+                    mod_id, rtype, sec_t = "module-orientation", "link", "Forms, Discord & Live Tools"
             push_item(
                 {
                     "id": f"gp-ext-{m['id']}",
@@ -1150,7 +1150,7 @@ def main() -> None:
                     "context_note": f"Official orientation video by Dr. Eman Khaled on @systmic198 (#{m['id']}). {txt}".strip(),
                     "primary_url": m["url"],
                     "type": "orientation",
-                    "module": "course-orientation",
+                    "module": "module-orientation",
                     "section": "310 Systemic Pathology 2027 Orientation",
                     "date": (m.get("date") or "")[:10],
                     "source_channel": "systmic198",
@@ -1168,7 +1168,7 @@ def main() -> None:
             t = compact_snippet(txt, 85) if txt else f"Dr. Eman Video Lecture (SY #{m['id']})"
             mod_id, _, sec_t = classify_text_to_module(txt, is_doc=False)
             if mod_id == "schedules-notices":
-                mod_id, sec_t = "course-orientation", "Telegram Video Explanations (@systmic198)"
+                mod_id, sec_t = "module-orientation", "Telegram Video Explanations (@systmic198)"
             push_item(
                 {
                     "id": f"sy-vid-{m['id']}",
@@ -1313,7 +1313,7 @@ def main() -> None:
             "handle": "3rd Year · Kasr Al-Ainy 198",
             "cta": "Open 3rd-Year Group",
             "url": "https://t.me/systmic198",
-            "description": "Orientation videos, live Zoom revisions, and 3rd-year course files.",
+            "description": "Orientation videos, live Zoom revisions, and 3rd-year module files.",
         },
         {
             "platform": "book",
@@ -1336,7 +1336,7 @@ def main() -> None:
     catalog = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "title": "Kasr Al-Ainy Pathology Index",
-        "subtitle": "One organized, mobile-first course index for every lecture, playlist, revision, practical slide, jar, book, whiteboard, and voice note from Dr. Eman Khaled's channels — with clear context on what each link contains.",
+        "subtitle": "One organized, mobile-first module & lecture index for every lecture, playlist, revision, practical slide, jar, book, whiteboard, and voice note from Dr. Eman Khaled's channels — with clear context on what each link contains.",
         "instructor": "Dr. Eman Khaled, MD (SYMPHONY OF PINK AND PURPLE)",
         "stats": stats,
         "sources": sources,
@@ -1352,7 +1352,7 @@ def main() -> None:
         arc_file.unlink()
 
     print("=" * 64)
-    print("CATALOG BUILD SUMMARY (PRIVACY-SAFE COURSE INDEX)")
+    print("CATALOG BUILD SUMMARY (PRIVACY-SAFE MODULE & LECTURE INDEX)")
     print("=" * 64)
     for k, val in stats.items():
         print(f"  {k:26s}: {val}")

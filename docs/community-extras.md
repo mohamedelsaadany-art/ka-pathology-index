@@ -1,6 +1,6 @@
 # Voice Notes, Notices, Zoom Recordings & Extras
 
-Dr. Eman's voice explanations, course schedules, polls, live session links, and master Telegram index posts.
+Dr. Eman's voice explanations, module schedules, polls, live session links, and master Telegram index posts.
 
 > **Interactive Mobile-First Site:** [https://mohamedelsaadany-art.github.io/ka-pathology-index/](https://mohamedelsaadany-art.github.io/ka-pathology-index/) · **Back to:** [Full Index](INDEX.md) · [README](../README.md)
 
@@ -163,7 +163,7 @@ _Study plans, exam schedules, channel polls, Discord/Forms, Zoom recordings, and
 | :--- | :--- | :--- | :--- |
 | **[The Pink Panther Show Episode 1 - The Pink Phink](https://www.youtube.com/watch?v=YZiGDqWNLX4)**<br><sub>From Main Pathology Channel (#782): The Pink Panther Show Episode 1 - The Pink Phink</sub> | `announcement` | 6:53 · 2012-08-31 | [Source #782](https://t.me/generalpatheman/782) |
 
-### Schedule & Course PDFs (1)
+### Schedule & Module PDFs (1)
 
 | Title & Context | Type | Details | Links |
 | :--- | :--- | :--- | :--- |
