@@ -53,6 +53,8 @@ def is_valid_real_url(url: str) -> bool:
         host = p.netloc.lower()
         if not host or host in BAD_DOMAINS:
             return False
+        if host == "zoom.us" or host.endswith(".zoom.us"):
+            return False
         if re.match(r"^(?:q?\d+)\.[a-z]{2,5}$", host):
             return False
         return True
@@ -432,14 +434,14 @@ TRACK_DEFS = [
     },
     {
         "id": "community-extras",
-        "title": "Voice Notes, Notices, Zoom Recordings & Extras",
+        "title": "Voice Notes, Schedules & Extras",
         "short_title": "Voices & Notices",
-        "description": "Dr. Eman's voice explanations, module schedules, polls, live session links, and master Telegram index posts.",
+        "description": "Dr. Eman's voice explanations, module schedules, study plans, and master Telegram index posts.",
         "icon": "calendar",
         "modules": [
             ("master-indexes", "Master Telegram Index Posts", "Master Indexes", "Pinned overview posts from @generalpatheman (GP #2085, #1515, #868, #623, #263)."),
             ("voice-notes", "Voice Explanations & Guidance Notes", "Voice Notes", "Dr. Eman's lecture/revision voice notes and audio recordings from both channels."),
-            ("schedules-notices", "Schedules, Polls, Zoom & External Links", "Schedules & Links", "Study plans, exam schedules, channel polls, Discord/Forms, Zoom recordings, and community notices."),
+            ("schedules-notices", "Schedules & External Links", "Schedules & Links", "Study plans, exam schedules, external links, and community notices."),
         ],
     },
 ]
@@ -1326,30 +1328,7 @@ def main() -> None:
                     "related_links": [],
                 }
             )
-        elif any("zoom.us/rec/" in lk["url"] for lk in links):
-            rec_url = next(lk["url"] for lk in links if "zoom.us/rec/" in lk["url"])
-            z_note = compact_snippet(txt, 260) or "Recorded Zoom revision shared by Dr. Eman Khaled."
-            push_item(
-                {
-                    "id": f"sy-zoom-{m['id']}",
-                    "title": "Zoom Revision Recording — Systemic Exam Night",
-                    "context_note": z_note,
-                    "primary_url": rec_url,
-                    "type": "exam_night",
-                    "module": "exam-night",
-                    "section": "Exam Night & Quick Revisions",
-                    "date": (m.get("date") or "")[:10],
-                    "source_channel": "systmic198",
-                    "source_id": m["id"],
-                    "source_url": m["url"],
-                    "author": "Dr. Eman Khaled",
-                    "tags": ["Zoom Recording", "Exam Night", "2026/27"],
-                    "cohort": "2026/27",
-                    "is_high_yield": True,
-                    "related_links": [],
-                }
-            )
-        # Skip old cohort polls — keep only official orientation videos, Zoom recordings & lecture videos
+        # Skip expired Zoom links & old cohort polls — keep official orientation & lecture videos
         elif mt == "poll":
             continue
 
@@ -1451,7 +1430,7 @@ def main() -> None:
             "handle": "3rd Year · Kasr Al-Ainy 198",
             "cta": "Open 3rd-Year Group",
             "url": "https://t.me/systmic198",
-            "description": "Orientation videos, live Zoom revisions, and 3rd-year module files.",
+            "description": "Orientation videos, exam-night revisions, and 3rd-year module files.",
         },
         {
             "platform": "book",

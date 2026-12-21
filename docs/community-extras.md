@@ -1,6 +1,6 @@
-# Voice Notes, Notices, Zoom Recordings & Extras
+# Voice Notes, Schedules & Extras
 
-Dr. Eman's voice explanations, module schedules, polls, live session links, and master Telegram index posts.
+Dr. Eman's voice explanations, module schedules, study plans, and master Telegram index posts.
 
 > **Interactive Mobile-First Site:** [https://mohamedelsaadany-art.github.io/ka-pathology-index/](https://mohamedelsaadany-art.github.io/ka-pathology-index/) · **Back to:** [Full Index](INDEX.md) · [README](../README.md)
 
@@ -81,9 +81,9 @@ _Dr. Eman's lecture/revision voice notes and audio recordings from both channels
 | :--- | :--- | :--- | :--- |
 | **[Exam Night Audio Revision Recordings](https://t.me/pathrecord)**<br><sub>Complete collection of Exam Night voice revision recordings hosted on Dr. Eman's Audio Revisions channel.</sub> | `voice` | 2025-10-29 | [Source #1029](https://t.me/generalpatheman/1029) · [Original Telegram Post](https://t.me/generalpatheman/1029) |
 
-## Schedules, Polls, Zoom & External Links
+## Schedules & External Links
 
-_Study plans, exam schedules, channel polls, Discord/Forms, Zoom recordings, and community notices._
+_Study plans, exam schedules, external links, and community notices._
 
 ### Fun Breaks & Extras (1)
 

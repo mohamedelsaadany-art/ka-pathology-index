@@ -148,6 +148,13 @@ def main() -> None:
     bare_url_titles = [it["id"] for it in items if is_bare_url_title(it.get("title", ""))]
     empty_titles = [it["id"] for it in items if not (it.get("title") or "").strip()]
     bad_urls = [it["id"] for it in items if not is_valid_url(it.get("primary_url", ""))]
+    zoom_urls = []
+    for it in items:
+        for u in [it.get("primary_url", ""), it.get("source_url", "")] + [
+            lk.get("url", "") for lk in (it.get("related_links") or [])
+        ]:
+            if u and "zoom.us" in u.lower():
+                zoom_urls.append((it["id"], u))
     missing_req = [
         it["id"]
         for it in items
@@ -171,6 +178,7 @@ def main() -> None:
     print(f"Empty titles:             {len(empty_titles)}")
     print(f"Malformed primary URLs:   {len(bad_urls)}")
     print(f"Missing required fields:  {len(missing_req)}")
+    print(f"[LINKS] zoom.us URLs found: {len(zoom_urls)}")
     print(f"[PRIVACY] archive.json absent: {not archive_exists}")
     print(f"[PRIVACY] qa_threads absent:   {not has_qa_key}")
     print(f"[PRIVACY] phone numbers found: {len(phone_hits)}")
@@ -189,6 +197,8 @@ def main() -> None:
         errors.append(f"Empty titles ({len(empty_titles)}): {empty_titles[:10]}")
     if bad_urls:
         errors.append(f"Malformed URLs ({len(bad_urls)}): {bad_urls[:10]}")
+    if zoom_urls:
+        errors.append(f"Expired Zoom URLs found ({len(zoom_urls)}): {zoom_urls[:10]}")
     if missing_req:
         errors.append(f"Missing required fields ({len(missing_req)}): {missing_req[:10]}")
     if archive_exists:
