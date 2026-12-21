@@ -93,6 +93,16 @@ export function actionLabelForUrl(url: string, type: ResourceType): string {
   return 'Open Resource';
 }
 
+export function shortActionLabelForUrl(url: string, type: ResourceType): string {
+  if (type === 'playlist') return 'Playlist';
+  if (isYouTubeUrl(url)) return 'YouTube';
+  if (type === 'book' || type === 'pdf') return 'PDF';
+  if (type === 'voice') return 'Listen';
+  if (type === 'board' || type === 'photo') return 'View';
+  if (/t\.me\//i.test(url)) return 'Telegram';
+  return 'Open';
+}
+
 export function badgeClass(type: ResourceType): string {
   switch (type) {
     case 'youtube':

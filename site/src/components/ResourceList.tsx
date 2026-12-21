@@ -14,6 +14,7 @@ import {
   formatShortDate,
   hasArabic,
   isYouTubeUrl,
+  shortActionLabelForUrl,
   sourceNameForChannel,
 } from '../utils';
 
@@ -136,48 +137,55 @@ export const ResourceList: React.FC<ResourceListProps> = ({ items, viewMode }) =
           const yt = isYouTubeUrl(item.primary_url);
           return (
             <article key={item.id} className="res-card">
-              <div className="res-card-head">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', minWidth: 0 }}>
-                  <span className={badgeClass(item.type)}>{TYPE_LABELS[item.type]}</span>
-                  {item.is_high_yield && (
-                    <span className="badge badge-revision">
-                      <Sparkles size={11} /> Key
-                    </span>
+              <div className="res-card-body">
+                <h4 className="res-title" dir={hasArabic(item.title) ? 'auto' : 'ltr'}>
+                  <a href={item.primary_url} target="_blank" rel="noopener noreferrer">
+                    {item.title}
+                  </a>
+                </h4>
+                <div className="res-card-head">
+                  <div className="res-card-badges">
+                    <span className={badgeClass(item.type)}>{TYPE_LABELS[item.type]}</span>
+                    {item.is_high_yield && (
+                      <span className="badge badge-revision">
+                        <Sparkles size={10} /> Key
+                      </span>
+                    )}
+                    {item.duration && <span className="tag-pill mono">{item.duration}</span>}
+                    {item.file_size && <span className="tag-pill mono">{item.file_size}</span>}
+                  </div>
+                </div>
+                {item.context_note && <ContextNote text={item.context_note} />}
+                <PlaylistDrawer item={item} />
+                <div className="res-card-meta-line">
+                  <a
+                    href={item.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="meta-id"
+                  >
+                    {sourceNameForChannel(item.source_channel)} #{item.source_id}
+                  </a>
+                  {item.date && <span className="meta-chip">{formatShortDate(item.date)}</span>}
+                  {item.cohort && !isRedundantCohort(item.cohort, item.date) && (
+                    <span className="meta-chip">{item.cohort}</span>
                   )}
-                  {item.duration && <span className="tag-pill mono">{item.duration}</span>}
-                  {item.file_size && <span className="tag-pill mono">{item.file_size}</span>}
                 </div>
               </div>
-              <h4 className="res-title" dir={hasArabic(item.title) ? 'auto' : 'ltr'}>
-                <a href={item.primary_url} target="_blank" rel="noopener noreferrer">
-                  {item.title}
-                </a>
-              </h4>
-              {item.context_note && <ContextNote text={item.context_note} />}
-              <PlaylistDrawer item={item} />
-              <div className="res-card-meta-line">
-                <a
-                  href={item.source_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="meta-id"
-                >
-                  {sourceNameForChannel(item.source_channel)} #{item.source_id}
-                </a>
-                {item.date && <span className="meta-chip">{formatShortDate(item.date)}</span>}
-                {item.cohort && !isRedundantCohort(item.cohort, item.date) && (
-                  <span className="meta-chip">{item.cohort}</span>
-                )}
-              </div>
-              <div className="res-card-foot" style={{ marginTop: 10 }}>
+              <div className="res-card-foot">
                 <a
                   href={item.primary_url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`action-btn ${yt ? 'yt' : ''}`}
                 >
-                  {actionLabelForUrl(item.primary_url, item.type)}
-                  <ExternalLink size={14} />
+                  <span className="cta-label-full">
+                    {actionLabelForUrl(item.primary_url, item.type)}
+                  </span>
+                  <span className="cta-label-short">
+                    {shortActionLabelForUrl(item.primary_url, item.type)}
+                  </span>
+                  <ExternalLink size={12} />
                 </a>
               </div>
               {item.related_links.length > 0 && (

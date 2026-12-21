@@ -7,6 +7,7 @@ import {
   BookOpen,
   Calendar,
   Check,
+  ChevronRight,
   Compass,
   ExternalLink,
   FileText,
@@ -110,6 +111,20 @@ function renderSourceIcon(platform: SourceLink['platform']) {
       return <Headphones size={18} />;
     default:
       return <Send size={17} />;
+  }
+}
+
+function shortSourceLabel(s: SourceLink): string {
+  switch (s.platform) {
+    case 'youtube':
+      return s.label;
+    case 'book':
+      return 'Pathology Books';
+    case 'audio':
+      return 'Audio Revisions';
+    default:
+      if (/systemic/i.test(s.label)) return 'Systemic 198';
+      return 'Main Channel';
   }
 }
 
@@ -433,6 +448,52 @@ export default function App() {
             {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
           </button>
         </div>
+
+        {/* Sticky Top Mobile Navigation Pill Bar (replaces fixed bottom bar) */}
+        <nav className="mobile-top-tabs" aria-label="Mobile navigation">
+          <button
+            type="button"
+            className={`mobile-top-tab ${page.kind === 'home' && !searchOpen ? 'active' : ''}`}
+            onClick={() => navigate({ kind: 'home' })}
+          >
+            <Home size={13} />
+            <span>Home</span>
+          </button>
+          <button
+            type="button"
+            className={`mobile-top-tab ${isBottomModulesActive && !searchOpen ? 'active' : ''}`}
+            onClick={() => navigate({ kind: 'modules' })}
+          >
+            <BookOpen size={13} />
+            <span>Modules</span>
+          </button>
+          <button
+            type="button"
+            className={`mobile-top-tab ${isPlaylistsActive && !searchOpen ? 'active' : ''}`}
+            onClick={() =>
+              navigate({ kind: 'module', trackId: 'orientation', moduleId: 'playlists' })
+            }
+          >
+            <ListVideo size={13} />
+            <span>Playlists</span>
+          </button>
+          <button
+            type="button"
+            className={`mobile-top-tab ${isPracticalActive && !searchOpen ? 'active' : ''}`}
+            onClick={() => navigate({ kind: 'track', trackId: 'practical' })}
+          >
+            <Microscope size={13} />
+            <span>Practical</span>
+          </button>
+          <button
+            type="button"
+            className={`mobile-top-tab ${searchOpen ? 'active' : ''}`}
+            onClick={() => setSearchOpen(true)}
+          >
+            <Search size={13} />
+            <span>Search</span>
+          </button>
+        </nav>
       </header>
 
       {/* Single-Column Centered Content Shell (No Side Panel!) */}
@@ -472,9 +533,16 @@ export default function App() {
                       {renderSourceIcon(s.platform)}
                     </span>
                     <span className="source-btn-body">
-                      <span className="source-btn-title">{s.label}</span>
+                      <span className="source-btn-title">
+                        <span className="source-title-full">{s.label}</span>
+                        <span className="source-title-short">{shortSourceLabel(s)}</span>
+                      </span>
                       <span className="source-btn-cta">
-                        {s.cta} <ExternalLink size={12} />
+                        <span className="source-cta-full">{s.cta}</span>
+                        {s.platform === 'youtube' && (
+                          <span className="source-cta-short">Watch</span>
+                        )}{' '}
+                        <ExternalLink size={12} />
                       </span>
                     </span>
                   </a>
@@ -484,19 +552,31 @@ export default function App() {
               <div className="stats-strip">
                 <div className="stat-card">
                   <div className="stat-value">{catalog.stats.total_curated_items}</div>
-                  <div className="stat-label">Module Links</div>
+                  <div className="stat-label">
+                    <span className="hide-mobile">Module Links</span>
+                    <span className="show-mobile">Links</span>
+                  </div>
                 </div>
                 <div className="stat-card">
                   <div className="stat-value">{catalog.stats.total_youtube_videos}</div>
-                  <div className="stat-label">YouTube Lectures</div>
+                  <div className="stat-label">
+                    <span className="hide-mobile">YouTube Lectures</span>
+                    <span className="show-mobile">Videos</span>
+                  </div>
                 </div>
                 <div className="stat-card">
                   <div className="stat-value">{catalog.stats.total_playlists}</div>
-                  <div className="stat-label">Playlists ({catalog.stats.total_playlist_entries} vids)</div>
+                  <div className="stat-label">
+                    <span className="hide-mobile">Playlists ({catalog.stats.total_playlist_entries} vids)</span>
+                    <span className="show-mobile">Playlists</span>
+                  </div>
                 </div>
                 <div className="stat-card">
                   <div className="stat-value">{catalog.stats.total_documents}</div>
-                  <div className="stat-label">Books &amp; PDFs</div>
+                  <div className="stat-label">
+                    <span className="hide-mobile">Books &amp; PDFs</span>
+                    <span className="show-mobile">PDFs</span>
+                  </div>
                 </div>
                 <div className="stat-card">
                   <div className="stat-value">{catalog.stats.total_practical_items}</div>
@@ -535,10 +615,17 @@ export default function App() {
                 >
                   <div className="track-card-top">
                     <span className="track-icon-box">{renderTrackIcon(tr.icon)}</span>
-                    <span className="track-count-badge">{tr.item_count} links</span>
+                    <span className="track-count-badge">
+                      {tr.item_count}
+                      <span className="hide-mobile"> links</span>
+                    </span>
                   </div>
-                  <h3 className="track-card-title">{tr.short_title}</h3>
-                  <p className="track-card-desc">{tr.description}</p>
+                  <div className="track-card-copy">
+                    <h3 className="track-card-title">{tr.short_title}</h3>
+                    <p className="track-card-desc">{tr.description}</p>
+                  </div>
+                  <span className="track-count-badge track-count-mobile-only">{tr.item_count}</span>
+                  <ChevronRight size={15} className="track-row-chevron" aria-hidden="true" />
                   <span className="track-cta-pill">
                     {trackCtaLabel(tr.id, tr.modules.length)} <ArrowRight size={13} />
                   </span>
@@ -610,7 +697,7 @@ export default function App() {
         {/* Dedicated Full Modules & Lectures Page (replaces side panel!) */}
         {page.kind === 'modules' && (
           <>
-            <div className="module-banner">
+            <div className="module-banner modules-page-banner">
               <div className="module-breadcrumb">
                 <button type="button" onClick={() => navigate({ kind: 'home' })}>
                   Home
@@ -631,7 +718,10 @@ export default function App() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                       <span className="track-icon-box">{renderTrackIcon(tr.icon)}</span>
                       <div style={{ minWidth: 0 }}>
-                        <h2 className="courses-track-title">{tr.title}</h2>
+                        <h2 className="courses-track-title">
+                          <span className="hide-mobile">{tr.title}</span>
+                          <span className="show-mobile">{tr.short_title}</span>
+                        </h2>
                         <p className="courses-track-sub">{tr.description}</p>
                       </div>
                     </div>
@@ -640,7 +730,7 @@ export default function App() {
                       className="action-btn"
                       onClick={() => navigate({ kind: 'track', trackId: tr.id })}
                     >
-                      Open All ({tr.item_count}) <ArrowRight size={13} />
+                      <span className="hide-mobile">Open </span>All ({tr.item_count}) <ArrowRight size={13} />
                     </button>
                   </div>
                   <div className="courses-module-btns">
@@ -694,7 +784,15 @@ export default function App() {
             </div>
 
             {activeTrack.modules.length > 1 && (
-              <div className="courses-module-btns" style={{ marginBottom: 18 }}>
+              <div className="courses-module-btns track-submod-pills" style={{ marginBottom: 14 }}>
+                <button
+                  type="button"
+                  className="module-btn module-btn-all-mobile active"
+                  onClick={() => navigate({ kind: 'track', trackId: activeTrack.id })}
+                >
+                  <span className="module-btn-label">All</span>
+                  <span className="module-btn-count">{activeTrack.item_count}</span>
+                </button>
                 {activeTrack.modules.map((mod) => (
                   <button
                     key={mod.id}
@@ -988,52 +1086,6 @@ export default function App() {
           </div>
         </footer>
       </main>
-
-      {/* Fixed Mobile Bottom Tab Bar — Opens Full Pages, Zero Side Panel */}
-      <nav className="bottom-nav" aria-label="Mobile navigation">
-        <button
-          type="button"
-          className={`bottom-nav-btn ${page.kind === 'home' && !searchOpen ? 'active' : ''}`}
-          onClick={() => navigate({ kind: 'home' })}
-        >
-          <Home size={20} />
-          <span>Home</span>
-        </button>
-        <button
-          type="button"
-          className={`bottom-nav-btn ${isBottomModulesActive && !searchOpen ? 'active' : ''}`}
-          onClick={() => navigate({ kind: 'modules' })}
-        >
-          <BookOpen size={20} />
-          <span>Modules</span>
-        </button>
-        <button
-          type="button"
-          className={`bottom-nav-btn ${isPlaylistsActive && !searchOpen ? 'active' : ''}`}
-          onClick={() =>
-            navigate({ kind: 'module', trackId: 'orientation', moduleId: 'playlists' })
-          }
-        >
-          <ListVideo size={20} />
-          <span>Playlists</span>
-        </button>
-        <button
-          type="button"
-          className={`bottom-nav-btn ${isPracticalActive && !searchOpen ? 'active' : ''}`}
-          onClick={() => navigate({ kind: 'track', trackId: 'practical' })}
-        >
-          <Microscope size={20} />
-          <span>Practical</span>
-        </button>
-        <button
-          type="button"
-          className={`bottom-nav-btn ${searchOpen ? 'active' : ''}`}
-          onClick={() => setSearchOpen(true)}
-        >
-          <Search size={20} />
-          <span>Search</span>
-        </button>
-      </nav>
 
       {showBackToTop && !searchOpen && (
         <button
