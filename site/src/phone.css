@@ -12,6 +12,24 @@
     background: var(--bg);
   }
 
+  .mobile-tabs {
+    padding: 0 8px 8px;
+  }
+  .mobile-tab {
+    padding: 0 10px;
+  }
+  .text-btn,
+  .breadcrumb button {
+    min-height: 34px;
+  }
+  .copy-link {
+    justify-content: center;
+    min-width: 34px;
+  }
+  .copy-link span {
+    display: none;
+  }
+
   /* ---------- Home ---------- */
   .ph-hero {
     position: relative;
@@ -50,6 +68,7 @@
   }
   .ph-hero p {
     max-width: 190px;
+    text-wrap: balance;
     margin-top: 9px;
     color: #8f1a4c;
     font-size: 1rem;
@@ -368,6 +387,14 @@
   .directory-desc {
     display: none;
   }
+  .directory-row {
+    gap: 4px;
+    padding: 8px 0 14px;
+  }
+  .directory-head {
+    align-items: center;
+    min-height: 40px;
+  }
   .directory-title {
     font-size: 1.15rem;
   }
@@ -424,7 +451,7 @@
     padding: 0 4px 8px;
   }
   .mobile-tab {
-    padding: 0 7px;
+    padding: 0 6px;
     font-size: 0.8rem;
   }
   .ph-hero h1 {

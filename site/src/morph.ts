@@ -2,12 +2,13 @@ import { flushSync } from 'react-dom';
 
 /**
  * Runs a page change. When `source` (the tile or topic that was tapped) is
- * given it grows into the next page's header; otherwise the content settles in.
+ * given, its shape and colour grow into the next page's header.
  * Browsers without view transitions, and people who prefer reduced motion, get
  * the change immediately.
  */
 export function morph(update: () => void, source?: HTMLElement | null): void {
   if (
+    !source ||
     typeof document.startViewTransition !== 'function' ||
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   ) {
@@ -16,11 +17,14 @@ export function morph(update: () => void, source?: HTMLElement | null): void {
   }
 
   let head: HTMLElement | null = null;
-  if (source) source.style.viewTransitionName = 'page-head';
+  source.style.viewTransitionName = 'page-head';
+  document.documentElement.style.setProperty(
+    '--morph-colour',
+    getComputedStyle(source).backgroundColor
+  );
 
   const transition = document.startViewTransition(() => {
     flushSync(update);
-    if (!source) return;
     source.style.viewTransitionName = '';
     head = document.querySelector<HTMLElement>('.page-head');
     if (head) head.style.viewTransitionName = 'page-head';

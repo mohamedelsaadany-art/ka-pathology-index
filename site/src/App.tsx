@@ -766,9 +766,10 @@ export default function App() {
                     type="button"
                     className={`text-btn copy-link ${copiedLink ? 'copied' : ''}`}
                     onClick={handleCopyLink}
+                    aria-label={copiedLink ? 'Link copied' : 'Copy link to this page'}
                   >
                     {copiedLink ? <Check size={15} /> : <Link2 size={15} />}
-                    {copiedLink ? 'Copied' : 'Copy link'}
+                    <span>{copiedLink ? 'Copied' : 'Copy link'}</span>
                   </button>
                 </div>
                 <h1 className="page-title">{(activeModule ?? activeTrack).title}</h1>
@@ -890,6 +891,7 @@ export default function App() {
                                 : pageSections.length === 1
                             }
                             forceOpen={filtering}
+                            plain={pageSections.length === 1}
                           />
                         ))}
                     </div>

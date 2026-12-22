@@ -335,13 +335,35 @@ kbd {
 }
 
 /* ---------- Menu highlight & page morphs ---------- */
+/* The highlight sits behind every label in its menu, so none is covered as it passes */
+.top-nav,
+.mobile-tabs,
+.module-strip,
+.filter-tabs,
+.view-toggle {
+  isolation: isolate;
+}
 .nav-link,
 .mobile-tab,
 .module-strip .chip,
 .filter-tabs button,
 .view-toggle button {
   position: relative;
-  isolation: isolate;
+  transition: color 0.3s;
+}
+.module-strip .chip {
+  background: none;
+}
+.module-strip .chip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  background: var(--bg-tint);
+}
+[data-theme="dark"] .module-strip .chip {
+  background: none;
 }
 .glider {
   position: absolute;
@@ -376,11 +398,22 @@ kbd {
   animation-duration: 0.46s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* One page leaves before the next arrives, so they never show through each other */
 ::view-transition-old(root) {
-  animation-duration: 0.18s;
+  animation: page-out 0.12s linear both;
 }
 ::view-transition-new(root) {
-  animation-duration: 0.34s;
+  animation: page-in 0.3s 0.12s var(--ease) both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
 }
 /* The bar stays live so its highlight can glide during the page change */
 ::view-transition-group(topbar) {
@@ -395,6 +428,13 @@ kbd {
 /* The tapped tile opens like a window: nothing inside it stretches */
 ::view-transition-image-pair(page-head) {
   overflow: clip;
+  background: var(--morph-colour);
+  animation: square-off 0.46s var(--ease) both;
+}
+@keyframes square-off {
+  from {
+    border-radius: 22px;
+  }
 }
 ::view-transition-old(page-head),
 ::view-transition-new(page-head) {
@@ -405,10 +445,10 @@ kbd {
   object-position: left top;
 }
 ::view-transition-old(page-head) {
-  animation-duration: 0.2s;
+  animation: page-out 0.1s linear both;
 }
 ::view-transition-new(page-head) {
-  animation-duration: 0.3s;
+  animation: page-in 0.24s 0.18s linear both;
 }
 
 /* ---------- Top bar ---------- */
