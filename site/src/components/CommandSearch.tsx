@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ExternalLink, Search, X } from 'lucide-react';
+import { ArrowUpRight, Search, X } from 'lucide-react';
 import type { ResourceItem, ResourceType } from '../types';
-import { TYPE_LABELS, badgeClass, hasArabic, sourceNameForChannel } from '../utils';
+import { TYPE_LABELS, hasArabic, sourceNameForChannel } from '../utils';
+import { TypeTile } from './ResourceList';
 
 interface CommandSearchProps {
   open: boolean;
@@ -157,7 +158,7 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
     >
       <div className="modal-box" onClick={(e) => e.stopPropagation()}>
         <div className="modal-input-row">
-          <Search size={18} color="var(--text-muted)" />
+          <Search size={19} />
           <input
             ref={inputRef}
             value={query}
@@ -169,7 +170,6 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
             className="icon-btn"
             onClick={onClose}
             aria-label="Close search"
-            style={{ width: 32, height: 32 }}
           >
             <X size={16} />
           </button>
@@ -181,7 +181,7 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
               type="button"
               role="tab"
               aria-selected={typeFilter === f.id}
-              className={`filter-chip modal-filter-chip ${typeFilter === f.id ? 'active' : ''}`}
+              className={`chip ${typeFilter === f.id ? 'active' : ''}`}
               onClick={() => setTypeFilter(f.id)}
             >
               {f.label}
@@ -190,7 +190,7 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
         </div>
         <div className="modal-results">
           {totalHits === 0 ? (
-            <div className="empty-state" style={{ border: 'none', padding: '28px 16px' }}>
+            <div className="empty-state">
               No matches found for &ldquo;{query}&rdquo;. Try a topic (e.g., Respiratory, GIT, CVS, Inflammation), file name, or post ID.
             </div>
           ) : null}
@@ -215,29 +215,24 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
                     }
                   }}
                 >
-                  <div style={{ minWidth: 0, flex: 1 }}>
+                  <TypeTile type={it.type} size={15} />
+                  <div className="search-hit-body">
                     <div className="search-hit-title" dir={hasArabic(it.title) ? 'auto' : 'ltr'}>
                       {it.title}
                     </div>
                     <div className="search-hit-sub">
-                      <span className={badgeClass(it.type)}>
-                        {TYPE_LABELS[it.type]}
-                      </span>
+                      <span>{TYPE_LABELS[it.type]}</span>
                       {it.duration ? (
-                        <span className="search-meta-tok">{it.duration}</span>
+                        <span>{it.duration}</span>
                       ) : it.file_size ? (
-                        <span className="search-meta-tok">{it.file_size}</span>
+                        <span>{it.file_size}</span>
                       ) : null}
-                      <span className="search-meta-tok search-meta-src">
+                      <span>
                         {sourceNameForChannel(it.source_channel)}
                       </span>
                     </div>
                   </div>
-                  <ExternalLink
-                    size={14}
-                    color="var(--text-muted)"
-                    style={{ flexShrink: 0, marginTop: 4 }}
-                  />
+                  <ArrowUpRight size={16} className="search-hit-arrow" />
                 </a>
               ))}
             </>
@@ -256,20 +251,17 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
                   rel="noopener noreferrer"
                   className="search-hit"
                 >
-                  <div style={{ minWidth: 0, flex: 1 }}>
+                  <TypeTile type="youtube" size={15} />
+                  <div className="search-hit-body">
                     <div className="search-hit-title" dir={hasArabic(pv.title) ? 'auto' : 'ltr'}>
                       #{pv.index} · {pv.title}
                     </div>
                     <div className="search-hit-sub">
-                      From playlist: {pv.parent.title}
-                      {pv.duration ? ` · ${pv.duration}` : ''}
+                      <span>From playlist: {pv.parent.title}</span>
+                      {pv.duration && <span>{pv.duration}</span>}
                     </div>
                   </div>
-                  <ExternalLink
-                    size={14}
-                    color="var(--text-muted)"
-                    style={{ flexShrink: 0, marginTop: 4 }}
-                  />
+                  <ArrowUpRight size={16} className="search-hit-arrow" />
                 </a>
               ))}
             </>

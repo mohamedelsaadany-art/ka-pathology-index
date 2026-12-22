@@ -95,37 +95,38 @@ export function actionLabelForUrl(url: string, type: ResourceType): string {
 
 export function shortActionLabelForUrl(url: string, type: ResourceType): string {
   if (type === 'playlist') return 'Playlist';
-  if (isYouTubeUrl(url)) return 'YouTube';
-  if (type === 'book' || type === 'pdf') return 'PDF';
+  if (isYouTubeUrl(url)) return 'Watch';
+  if (type === 'book' || type === 'pdf') return 'Get PDF';
   if (type === 'voice') return 'Listen';
   if (type === 'board' || type === 'photo') return 'View';
   if (/t\.me\//i.test(url)) return 'Telegram';
   return 'Open';
 }
 
-export function badgeClass(type: ResourceType): string {
+/** Colour family for a resource type; pairs with the .tone-* classes. */
+export function toneForType(type: ResourceType): string {
   switch (type) {
     case 'youtube':
-      return 'badge badge-youtube';
+      return 'video';
     case 'playlist':
-      return 'badge badge-playlist';
+      return 'playlist';
     case 'pdf':
     case 'book':
-      return 'badge badge-pdf';
+      return 'doc';
     case 'practical':
     case 'slides':
     case 'jars':
-      return 'badge badge-practical';
+      return 'practical';
     case 'board':
     case 'photo':
-      return 'badge badge-board';
+      return 'board';
     case 'voice':
-      return 'badge badge-voice';
+      return 'voice';
     case 'revision':
     case 'exam_night':
-      return 'badge badge-revision';
+      return 'revision';
     default:
-      return 'badge badge-telegram';
+      return 'telegram';
   }
 }
 

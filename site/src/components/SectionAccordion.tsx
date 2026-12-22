@@ -7,7 +7,7 @@ interface SectionAccordionProps {
   id: string;
   title: string;
   items: ResourceItem[];
-  viewMode: 'table' | 'cards';
+  viewMode: 'list' | 'cards';
   defaultOpen: boolean;
   forceOpen: boolean;
 }
@@ -39,8 +39,8 @@ export const SectionAccordion: React.FC<SectionAccordionProps> = ({
       >
         <span className="acc-title">{title}</span>
         <span className="acc-meta">
-          <span className="track-count-badge">{items.length}</span>
-          <ChevronDown size={18} className="acc-chevron" />
+          <span className="count">{items.length}</span>
+          <ChevronDown size={18} className="chevron" />
         </span>
       </button>
       {isOpen && (
@@ -49,7 +49,7 @@ export const SectionAccordion: React.FC<SectionAccordionProps> = ({
           {left > 0 && (
             <button
               type="button"
-              className="acc-more"
+              className="btn btn-soft acc-more"
               onClick={() => setLimit((l) => l + NEXT_PAGE)}
             >
               Show {Math.min(NEXT_PAGE, left)} more ({left} left)
