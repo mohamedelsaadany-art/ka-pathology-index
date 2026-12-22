@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   ArrowLeft,
@@ -32,9 +32,12 @@ import {
   saveTheme,
   useIsMobile,
 } from './utils';
+import { morph } from './morph';
+import { Glider } from './components/Glider';
 import { ResourceList } from './components/ResourceList';
-import { CommandSearch } from './components/CommandSearch';
+import { CommandSearch, type SearchAnchor } from './components/CommandSearch';
 import { SectionAccordion } from './components/SectionAccordion';
+import { Staff } from './components/Staff';
 import { TissueField } from './components/TissueField';
 
 const catalog = catalogRaw as CatalogData;
@@ -128,6 +131,11 @@ function shortSourceLabel(s: SourceLink): string {
 /** The two year-long curricula get large cards on Home; the rest are compact. */
 const CORE_TRACKS = ['general-pathology', 'systemic-pathology'];
 
+/** Pink and purple alternate through the curriculum; these tracks take the pink part. */
+const PINK_TRACKS = ['systemic-pathology', 'practical', 'books-files'];
+const partFor = (trackId?: string) =>
+  trackId && PINK_TRACKS.includes(trackId) ? 'part-pink' : '';
+
 const QUICK_TOPICS: { label: string; trackId: string; moduleId: string }[] = [
   { label: 'Respiratory', trackId: 'systemic-pathology', moduleId: 'respiratory' },
   { label: 'GIT', trackId: 'systemic-pathology', moduleId: 'git' },
@@ -153,6 +161,7 @@ export default function App() {
   const [viewMode, setViewMode] = useState<'list' | 'cards'>('list');
   const [localSearch, setLocalSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchAnchor, setSearchAnchor] = useState<SearchAnchor>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
@@ -164,6 +173,15 @@ export default function App() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  /** Opens search over the clicked in-page box, or under the top bar when none is given. */
+  const openSearch = (box?: HTMLElement) => {
+    const rect = box?.getBoundingClientRect();
+    setSearchAnchor(
+      rect ? { top: rect.top + window.scrollY, left: rect.left, width: rect.width } : null
+    );
+    setSearchOpen(true);
+  };
 
   const handleCopyLink = () => {
     const url = typeof window !== 'undefined' ? window.location.href : '';
@@ -215,12 +233,21 @@ export default function App() {
     return () => cancelAnimationFrame(raf);
   }, [theme]);
 
-  useEffect(() => {
-    const onHash = () => {
-      setPage(parseHash(window.location.hash));
+  const pageRef = useRef(page);
+  pageRef.current = page;
+
+  const showPage = (next: PageMode, source?: HTMLElement | null) =>
+    morph(() => {
+      setPage(next);
       setFilterGroup('all');
       setLocalSearch('');
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }, source);
+
+  useEffect(() => {
+    const onHash = () => {
+      const next = parseHash(window.location.hash);
+      if (toHash(next) !== toHash(pageRef.current)) showPage(next);
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -230,6 +257,7 @@ export default function App() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setSearchAnchor(null);
         setSearchOpen(true);
       } else if (
         e.key === '/' &&
@@ -238,6 +266,7 @@ export default function App() {
         document.activeElement?.tagName !== 'SELECT'
       ) {
         e.preventDefault();
+        setSearchAnchor(null);
         setSearchOpen(true);
       }
     };
@@ -257,15 +286,16 @@ export default function App() {
     return out;
   }, []);
 
-  const navigate = (next: PageMode) => {
-    setPage(next);
-    setFilterGroup('all');
-    setLocalSearch('');
+  /** `source` is the tapped card or topic, which grows into the new page's header. */
+  const navigate = (next: PageMode, source?: HTMLElement | null) => {
     const nextHash = toHash(next);
-    if (typeof window !== 'undefined' && window.location.hash !== nextHash) {
-      window.location.hash = nextHash;
+    if (nextHash === toHash(page)) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
     }
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    showPage(next, source);
+    pageRef.current = next;
+    window.location.hash = nextHash;
   };
 
   const activeTrack =
@@ -321,7 +351,7 @@ export default function App() {
         ? activeModule.short_title || activeModule.title
         : page.kind === 'track' && activeTrack
           ? activeTrack.short_title || activeTrack.title
-          : 'KA Pathology Index';
+          : '';
 
   const latestItems = useMemo(
     () =>
@@ -405,9 +435,14 @@ export default function App() {
             <span className="brand-mark" aria-hidden="true">
               <Microscope size={18} />
             </span>
-            <span className="brand-title">
-              {isMobile && page.kind !== 'home' ? mobileHeaderTitle : 'KA Pathology Index'}
-            </span>
+            {isMobile && mobileHeaderTitle ? (
+              <span className="brand-title">{mobileHeaderTitle}</span>
+            ) : (
+              <span className="brand-title">
+                Dr. Eman Khaled
+                <span className="brand-sub">Pathology Index</span>
+              </span>
+            )}
           </button>
 
           <nav className="top-nav" aria-label="Primary">
@@ -419,6 +454,7 @@ export default function App() {
                 aria-current={n.active ? 'page' : undefined}
                 onClick={() => navigate(n.to)}
               >
+                {n.active && <Glider menu="nav" />}
                 {n.label}
               </button>
             ))}
@@ -427,7 +463,7 @@ export default function App() {
           <button
             type="button"
             className="search-trigger"
-            onClick={() => setSearchOpen(true)}
+            onClick={() => (searchOpen ? setSearchOpen(false) : openSearch())}
             aria-label="Open command search"
           >
             <Search size={16} />
@@ -451,17 +487,19 @@ export default function App() {
             <button
               key={t.label}
               type="button"
-              className={`mobile-tab ${t.active && !searchOpen ? 'active' : ''}`}
+              className={`mobile-tab ${t.active ? 'active' : ''}`}
               aria-current={t.active ? 'page' : undefined}
               onClick={() => navigate(t.to)}
             >
+              {t.active && <Glider menu="tabs" />}
               {t.label}
             </button>
           ))}
           <button
             type="button"
-            className={`mobile-tab ${searchOpen ? 'active' : ''}`}
-            onClick={() => setSearchOpen(true)}
+            className={`mobile-tab ${searchOpen ? 'open' : ''}`}
+            aria-expanded={searchOpen}
+            onClick={() => (searchOpen ? setSearchOpen(false) : openSearch())}
           >
             Search
           </button>
@@ -471,14 +509,19 @@ export default function App() {
       <main>
         {page.kind === 'home' && (
           <section className="hero">
+            <Staff />
             <div className="wrap hero-inner">
               <div className="hero-copy">
                 <h1 className="hero-title">{catalog.title}</h1>
+                <p className="hero-theme">
+                  Symphony of <span className="ink-pink">Pink</span> and{' '}
+                  <span className="ink-purple">Purple</span>
+                </p>
                 <p className="hero-lead">{catalog.subtitle}</p>
                 <button
                   type="button"
                   className="hero-search"
-                  onClick={() => setSearchOpen(true)}
+                  onClick={(e) => openSearch(e.currentTarget)}
                   aria-label="Search lectures, playlists, PDFs, or topics"
                 >
                   <Search size={19} />
@@ -508,7 +551,7 @@ export default function App() {
           </section>
         )}
 
-        <div className="wrap">
+        <div className={`wrap ${partFor(activeTrack?.id)}`}>
           {page.kind === 'home' && (
             <>
               <dl className="stats">
@@ -556,7 +599,9 @@ export default function App() {
                         <button
                           type="button"
                           className="core-head"
-                          onClick={() => navigate({ kind: 'track', trackId: tr.id })}
+                          onClick={(e) =>
+                            navigate({ kind: 'track', trackId: tr.id }, e.currentTarget.parentElement)
+                          }
                         >
                           <span className="core-title">
                             {tr.short_title}
@@ -571,12 +616,11 @@ export default function App() {
                             <button
                               key={qt.moduleId}
                               type="button"
-                              onClick={() =>
-                                navigate({
-                                  kind: 'module',
-                                  trackId: qt.trackId,
-                                  moduleId: qt.moduleId,
-                                })
+                              onClick={(e) =>
+                                navigate(
+                                  { kind: 'module', trackId: qt.trackId, moduleId: qt.moduleId },
+                                  e.currentTarget
+                                )
                               }
                             >
                               {qt.label}
@@ -593,8 +637,8 @@ export default function App() {
                       <button
                         key={tr.id}
                         type="button"
-                        className="track-card"
-                        onClick={() => navigate({ kind: 'track', trackId: tr.id })}
+                        className={`track-card ${partFor(tr.id)}`}
+                        onClick={(e) => navigate({ kind: 'track', trackId: tr.id }, e.currentTarget)}
                       >
                         <span className="track-icon">{renderTrackIcon(tr.icon, 20)}</span>
                         <span className="track-title">{tr.short_title}</span>
@@ -608,7 +652,7 @@ export default function App() {
               <section className="block">
                 <div className="block-head">
                   <h2 className="block-title">Latest additions</h2>
-                  <button type="button" className="text-btn" onClick={() => setSearchOpen(true)}>
+                  <button type="button" className="text-btn" onClick={() => (searchOpen ? setSearchOpen(false) : openSearch())}>
                     Search all {allItems.length}
                   </button>
                 </div>
@@ -629,11 +673,11 @@ export default function App() {
               </div>
               <div className="directory">
                 {catalog.tracks.map((tr) => (
-                  <section key={tr.id} className="directory-row">
+                  <section key={tr.id} className={`directory-row ${partFor(tr.id)}`}>
                     <button
                       type="button"
                       className="directory-head"
-                      onClick={() => navigate({ kind: 'track', trackId: tr.id })}
+                      onClick={(e) => navigate({ kind: 'track', trackId: tr.id }, e.currentTarget)}
                     >
                       <span className="track-icon">{renderTrackIcon(tr.icon, 20)}</span>
                       <span className="directory-copy">
@@ -652,8 +696,11 @@ export default function App() {
                           key={mod.id}
                           type="button"
                           className="chip"
-                          onClick={() =>
-                            navigate({ kind: 'module', trackId: tr.id, moduleId: mod.id })
+                          onClick={(e) =>
+                            navigate(
+                              { kind: 'module', trackId: tr.id, moduleId: mod.id },
+                              e.currentTarget
+                            )
                           }
                         >
                           {mod.short_title || mod.title}
@@ -707,6 +754,7 @@ export default function App() {
                     className={`chip ${activeModule ? '' : 'active'}`}
                     onClick={() => navigate({ kind: 'track', trackId: activeTrack.id })}
                   >
+                    {!activeModule && <Glider menu="modules" />}
                     All<span className="chip-count">{activeTrack.item_count}</span>
                   </button>
                   {activeTrack.modules.map((m) => (
@@ -718,6 +766,7 @@ export default function App() {
                         navigate({ kind: 'module', trackId: activeTrack.id, moduleId: m.id })
                       }
                     >
+                      {m.id === activeModule?.id && <Glider menu="modules" />}
                       {m.short_title || m.title}
                       <span className="chip-count">{m.item_count}</span>
                     </button>
@@ -745,6 +794,7 @@ export default function App() {
                         aria-pressed={filterGroup === g.id}
                         onClick={() => setFilterGroup(g.id)}
                       >
+                        {filterGroup === g.id && <Glider menu={`filter-${page.kind}`} />}
                         {g.label}
                       </button>
                     ))}
@@ -760,6 +810,7 @@ export default function App() {
                       title="List view"
                       onClick={() => setViewMode('list')}
                     >
+                      {viewMode === 'list' && <Glider menu="view" />}
                       <List size={17} />
                     </button>
                     <button
@@ -770,6 +821,7 @@ export default function App() {
                       title="Card view"
                       onClick={() => setViewMode('cards')}
                     >
+                      {viewMode === 'cards' && <Glider menu="view" />}
                       <LayoutGrid size={17} />
                     </button>
                   </div>
@@ -839,6 +891,7 @@ export default function App() {
       )}
 
       <CommandSearch
+        anchor={searchAnchor}
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         items={allItems}

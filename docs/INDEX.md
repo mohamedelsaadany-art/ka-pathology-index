@@ -1,4 +1,4 @@
-# Kasr Al-Ainy Pathology — Master Markdown Index
+# Dr. Eman Khaled Pathology Index — Master Markdown Index
 
 Generated: `2026-12-21` · Instructor: **Dr. Eman Khaled, MD (SYMPHONY OF PINK AND PURPLE)**
 

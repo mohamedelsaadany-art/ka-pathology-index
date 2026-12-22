@@ -4,7 +4,11 @@ import type { ResourceItem, ResourceType } from '../types';
 import { TYPE_LABELS, hasArabic, sourceNameForChannel } from '../utils';
 import { TypeTile } from './ResourceList';
 
+/** Where the panel opens: over an in-page search box, or (null) under the top bar. */
+export type SearchAnchor = { top: number; left: number; width: number } | null;
+
 interface CommandSearchProps {
+  anchor: SearchAnchor;
   open: boolean;
   onClose: () => void;
   items: ResourceItem[];
@@ -21,6 +25,7 @@ const SEARCH_FILTERS: { id: string; label: string; types?: ResourceType[] }[] = 
 ];
 
 export const CommandSearch: React.FC<CommandSearchProps> = ({
+  anchor,
   open,
   onClose,
   items,
@@ -32,15 +37,8 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
 
   useEffect(() => {
     if (open) {
-      const prevBodyOverflow = document.body.style.overflow;
-      const prevHtmlOverflow = document.documentElement.style.overflow;
-      document.body.style.overflow = 'hidden';
-      document.documentElement.style.overflow = 'hidden';
-      setTimeout(() => inputRef.current?.focus(), 20);
-      return () => {
-        document.body.style.overflow = prevBodyOverflow;
-        document.documentElement.style.overflow = prevHtmlOverflow;
-      };
+      const t = setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 20);
+      return () => clearTimeout(t);
     } else {
       setQuery('');
       setTypeFilter('all');
@@ -82,7 +80,7 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
         .filter((it) => !priorityIds.has(it.id) && !keyItems.includes(it))
         .slice(0, Math.max(0, 12 - pinned.length - keyItems.length));
       return {
-        curated: [...pinned, ...keyItems, ...fallback].slice(0, 12),
+        curated: [...pinned, ...keyItems, ...fallback].slice(0, 5),
         playlistVids: [] as {
           parent: ResourceItem;
           title: string;
@@ -149,15 +147,15 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
   const totalHits = results.curated.length + results.playlistVids.length;
 
   return (
-    <div
-      className="modal-backdrop"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Search module and lecture index"
-    >
-      <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-input-row">
+    <>
+      <div className="search-dismiss" onClick={onClose} />
+      <div
+        className={`search-panel ${anchor ? 'in-place' : ''}`}
+        style={anchor ?? undefined}
+        role="dialog"
+        aria-label="Search module and lecture index"
+      >
+        <div className="search-input-row">
           <Search size={19} />
           <input
             ref={inputRef}
@@ -174,7 +172,7 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
             <X size={16} />
           </button>
         </div>
-        <div className="modal-filter-row" role="tablist" aria-label="Filter search results">
+        <div className="search-filter-row" role="tablist" aria-label="Filter search results">
           {SEARCH_FILTERS.map((f) => (
             <button
               key={f.id}
@@ -188,7 +186,7 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
             </button>
           ))}
         </div>
-        <div className="modal-results">
+        <div className="search-results">
           {totalHits === 0 ? (
             <div className="empty-state">
               No matches found for &ldquo;{query}&rdquo;. Try a topic (e.g., Respiratory, GIT, CVS, Inflammation), file name, or post ID.
@@ -268,6 +266,6 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </>
   );
 };

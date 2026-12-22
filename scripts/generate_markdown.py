@@ -103,7 +103,7 @@ def main() -> None:
 
     # docs/INDEX.md
     idx_lines = [
-        "# Kasr Al-Ainy Pathology — Master Markdown Index",
+        "# Dr. Eman Khaled Pathology Index — Master Markdown Index",
         "",
         f"Generated: `{cat['generated_at'][:10]}` · Instructor: **{cat['instructor']}**",
         "",
@@ -119,7 +119,7 @@ def main() -> None:
 
     # README.md
     readme = [
-        "# Kasr Al-Ainy Pathology Index — Dr. Eman Khaled",
+        "# Dr. Eman Khaled Pathology Index",
         "",
         "> **One clean, mobile-first link for every lecture, playlist, revision, practical slide, jar, book, whiteboard, and voice note** from [`@generalpatheman`](https://t.me/generalpatheman) and [`@systmic198`](https://t.me/systmic198).",
         "",

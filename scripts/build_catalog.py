@@ -1452,8 +1452,8 @@ def main() -> None:
 
     catalog = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "title": "Kasr Al-Ainy Pathology Index",
-        "subtitle": "Every lecture, playlist, revision, practical slide, jar, book, and whiteboard by Dr. Eman Khaled — organized by module & topic.",
+        "title": "Dr. Eman Khaled Pathology Index",
+        "subtitle": "Every lecture, playlist, revision, practical slide, jar, book, and whiteboard, organized by module & topic.",
         "instructor": "Dr. Eman Khaled, MD (SYMPHONY OF PINK AND PURPLE)",
         "stats": stats,
         "sources": sources,

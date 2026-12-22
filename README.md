@@ -1,4 +1,4 @@
-# Kasr Al-Ainy Pathology Index — Dr. Eman Khaled
+# Dr. Eman Khaled Pathology Index
 
 > **One clean, mobile-first link for every lecture, playlist, revision, practical slide, jar, book, whiteboard, and voice note** from [`@generalpatheman`](https://t.me/generalpatheman) and [`@systmic198`](https://t.me/systmic198).
 
