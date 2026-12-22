@@ -172,20 +172,22 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
             <X size={16} />
           </button>
         </div>
-        <div className="search-filter-row" role="tablist" aria-label="Filter search results">
-          {SEARCH_FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              role="tab"
-              aria-selected={typeFilter === f.id}
-              className={`chip ${typeFilter === f.id ? 'active' : ''}`}
-              onClick={() => setTypeFilter(f.id)}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+        {query.trim() && (
+          <div className="search-filter-row" role="tablist" aria-label="Filter search results">
+            {SEARCH_FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                role="tab"
+                aria-selected={typeFilter === f.id}
+                className={`chip ${typeFilter === f.id ? 'active' : ''}`}
+                onClick={() => setTypeFilter(f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="search-results">
           {totalHits === 0 ? (
             <div className="empty-state">
@@ -196,7 +198,7 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
           {results.curated.length > 0 && (
             <>
               <div className="search-group-label">
-                {query ? `Lecture & Module Results (${results.curated.length})` : 'Quick Access Lectures & Books'}
+                {query ? `Lectures and files (${results.curated.length})` : 'Popular'}
               </div>
               {results.curated.map((it) => (
                 <a
@@ -239,7 +241,7 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
           {results.playlistVids.length > 0 && (
             <>
               <div className="search-group-label">
-                Inside YouTube Playlists ({results.playlistVids.length})
+                Inside playlists ({results.playlistVids.length})
               </div>
               {results.playlistVids.map((pv, i) => (
                 <a

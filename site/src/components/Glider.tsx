@@ -32,7 +32,7 @@ export const Glider: React.FC<{ menu: string }> = ({ menu }) => {
         },
         { transform: 'none', width: `${to.width}px`, height: `${to.height}px` },
       ],
-      { duration: 380, easing: 'cubic-bezier(0.3, 1.25, 0.4, 1)' }
+      { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
     );
   }, [menu]);
 

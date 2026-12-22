@@ -12,8 +12,8 @@ interface SectionAccordionProps {
   forceOpen: boolean;
 }
 
-const FIRST_PAGE = 6;
-const NEXT_PAGE = 10;
+const FIRST_PAGE = 8;
+const NEXT_PAGE = 12;
 
 export const SectionAccordion: React.FC<SectionAccordionProps> = ({
   id,
@@ -30,7 +30,7 @@ export const SectionAccordion: React.FC<SectionAccordionProps> = ({
   const left = items.length - shown.length;
 
   return (
-    <section id={id} className={`acc-section ${isOpen ? 'open' : ''}`}>
+    <section id={id} className="acc-section">
       <button
         type="button"
         className="acc-head"
@@ -38,10 +38,8 @@ export const SectionAccordion: React.FC<SectionAccordionProps> = ({
         onClick={() => setOpen((v) => !v)}
       >
         <span className="acc-title">{title}</span>
-        <span className="acc-meta">
-          <span className="count">{items.length}</span>
-          <ChevronDown size={18} className="chevron" />
-        </span>
+        <span className="count">{items.length}</span>
+        <ChevronDown size={18} className="chevron" />
       </button>
       {isOpen && (
         <div className="acc-body">
@@ -49,10 +47,10 @@ export const SectionAccordion: React.FC<SectionAccordionProps> = ({
           {left > 0 && (
             <button
               type="button"
-              className="btn btn-soft acc-more"
+              className="acc-more"
               onClick={() => setLimit((l) => l + NEXT_PAGE)}
             >
-              Show {Math.min(NEXT_PAGE, left)} more ({left} left)
+              Show {Math.min(NEXT_PAGE, left)} more
             </button>
           )}
         </div>

@@ -16,7 +16,6 @@ import {
 import type { ResourceItem, ResourceType } from '../types';
 import {
   TYPE_LABELS,
-  actionLabelForUrl,
   formatShortDate,
   hasArabic,
   shortActionLabelForUrl,
@@ -67,133 +66,144 @@ export const TypeTile: React.FC<{ type: ResourceType; size?: number }> = ({ type
   </span>
 );
 
-const PlaylistDrawer: React.FC<{ item: ResourceItem }> = ({ item }) => {
-  const [expanded, setExpanded] = useState(false);
-  const vids = item.playlist_videos || [];
-  if (vids.length === 0) return null;
-  const noun = vids.length === 1 ? '1 lecture' : `${vids.length} lectures`;
+function videoIdOf(item: ResourceItem): string | undefined {
+  return (
+    item.youtube_id ||
+    item.playlist_videos?.[0]?.video_id ||
+    item.primary_url.match(/(?:youtu\.be\/|v=|live\/|shorts\/|embed\/)([\w-]{11})/)?.[1]
+  );
+}
+
+/** Real video still for YouTube items; a coloured tile for files, posts and recordings. */
+const Thumb: React.FC<{ item: ResourceItem }> = ({ item }) => {
+  const [failed, setFailed] = useState(false);
+  const videoId = videoIdOf(item);
+  const count = item.playlist_videos?.length;
+  const badge = count ? `${count} videos` : item.duration || item.file_size;
+  const showImage = videoId && !failed;
 
   return (
-    <div className="playlist">
-      <button
-        type="button"
-        className="playlist-toggle"
-        onClick={() => setExpanded((v) => !v)}
-        aria-expanded={expanded}
-      >
-        {expanded ? `Hide ${noun}` : `Show ${noun}`}
-        <ChevronDown size={14} className="chevron" />
-      </button>
-      {expanded && (
-        <div className="playlist-drawer">
-          {vids.map((v) => (
-            <a
-              key={`${item.id}:${v.video_id}`}
-              href={v.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="playlist-row"
-            >
-              <span className="playlist-idx">{v.index}</span>
-              <span className="playlist-vid-title" dir={hasArabic(v.title) ? 'auto' : 'ltr'}>
-                {v.title}
-              </span>
-              {v.duration && <span className="playlist-vid-dur">{v.duration}</span>}
-            </a>
-          ))}
-        </div>
+    <span className={`thumb tone-${toneForType(item.type)}`} aria-hidden="true">
+      {showImage ? (
+        <img
+          src={`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        typeIcon(item.type, 22)
       )}
-    </div>
+      {badge && <span className="thumb-badge">{badge}</span>}
+    </span>
   );
 };
 
-const ContextNote: React.FC<{ text: string }> = ({ text }) => {
-  const [expanded, setExpanded] = useState(false);
-  const long = text.length > 215;
-  const shown = long && !expanded ? text.slice(0, 205).trimEnd() + '…' : text;
-  return (
-    <div className="res-context">
-      {shown
-        .split('\n')
-        .map((ln) => ln.trim())
-        .filter(Boolean)
-        .map((ln, idx) => (
-          <span key={idx} className="res-context-line" dir={hasArabic(ln) ? 'auto' : 'ltr'}>
-            {ln}
-          </span>
+/** Catalog notes that only repeat what the row already shows. */
+const FILLER =
+  /^(Dr\. Eman Khaled lecture video|Audio recording shared by|Downloadable study file|Native Telegram video|Shared in (Main|Systemic)|Includes:)/i;
+const UNAVAILABLE = /private or unavailable/i;
+
+const Details: React.FC<{ item: ResourceItem; lines: string[] }> = ({ item, lines }) => (
+  <div className="res-details">
+    {item.playlist_videos && item.playlist_videos.length > 0 && (
+      <div className="playlist">
+        {item.playlist_videos.map((v) => (
+          <a
+            key={`${item.id}:${v.video_id}`}
+            href={v.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="playlist-row"
+          >
+            <span className="playlist-idx">{v.index}</span>
+            <span className="playlist-vid-title" dir={hasArabic(v.title) ? 'auto' : 'ltr'}>
+              {v.title}
+            </span>
+            {v.duration && <span className="playlist-vid-dur">{v.duration}</span>}
+          </a>
         ))}
-      {long && (
-        <button type="button" className="text-btn" onClick={() => setExpanded((v) => !v)}>
-          {expanded ? 'Show less' : 'Read more'}
+      </div>
+    )}
+    {lines.map((ln, i) => (
+      <p key={i} className="res-note" dir={hasArabic(ln) ? 'auto' : 'ltr'}>
+        {ln}
+      </p>
+    ))}
+    <div className="res-links">
+      <a href={item.source_url} target="_blank" rel="noopener noreferrer">
+        {sourceNameForChannel(item.source_channel)} #{item.source_id}
+      </a>
+      {item.related_links.map((lk, i) => (
+        <a key={i} href={lk.url} target="_blank" rel="noopener noreferrer">
+          {lk.label
+            .replace(/^Main Pathology Channel\s*/i, 'Main Channel ')
+            .replace(/^Systemic (Pathology|198) Group\s*/i, 'Systemic 198 ')}
+          {lk.meta ? ` · ${lk.meta}` : ''}
+        </a>
+      ))}
+    </div>
+  </div>
+);
+
+const Resource: React.FC<{ item: ResourceItem }> = ({ item }) => {
+  const [open, setOpen] = useState(false);
+  const allLines = item.context_note
+    .split('\n')
+    .map((ln) => ln.trim())
+    .filter(Boolean);
+  const warning = allLines.find((ln) => UNAVAILABLE.test(ln));
+  const lines = allLines.filter((ln) => ln !== warning && !FILLER.test(ln));
+  const hasDetails =
+    lines.length > 0 ||
+    item.related_links.length > 0 ||
+    Boolean(item.playlist_videos?.length) ||
+    item.source_url !== item.primary_url;
+
+  return (
+    <article className="res">
+      <a href={item.primary_url} target="_blank" rel="noopener noreferrer" className="res-link">
+        <Thumb item={item} />
+        <span className="res-text">
+          <span className="res-title" dir={hasArabic(item.title) ? 'auto' : 'ltr'}>
+            {item.title}
+          </span>
+          <span className="res-meta">
+            <span className={`res-type tone-${toneForType(item.type)}`}>
+              {TYPE_LABELS[item.type]}
+            </span>
+            {item.playlist_videos?.length && item.duration ? <span>{item.duration}</span> : null}
+            {item.date && <span>{formatShortDate(item.date)}</span>}
+            {item.is_high_yield && item.type !== 'playlist' && <span className="key">Key</span>}
+          </span>
+          {warning && <span className="res-warning">May be private or unavailable on YouTube</span>}
+        </span>
+        <span className="btn btn-soft res-cta">
+          {shortActionLabelForUrl(item.primary_url, item.type)}
+          <ArrowUpRight size={14} />
+        </span>
+      </a>
+      {hasDetails && (
+        <button
+          type="button"
+          className="res-toggle"
+          aria-expanded={open}
+          aria-label={
+            item.playlist_videos?.length
+              ? `Lectures in ${item.title}`
+              : `Notes and links for ${item.title}`
+          }
+          onClick={() => setOpen((v) => !v)}
+        >
+          <ChevronDown size={18} className="chevron" />
         </button>
       )}
-    </div>
+      {open && <Details item={item} lines={lines} />}
+    </article>
   );
 };
-
-const isRedundantCohort = (cohort: string, date: string): boolean =>
-  /^\d{4}$/.test(cohort.trim()) && date.startsWith(cohort.trim());
-
-const shortCompanionLabel = (label: string): string =>
-  label
-    .replace(/^Main Pathology Channel\s*/i, 'Main ')
-    .replace(/^Systemic Pathology Group\s*/i, 'Systemic 198 ')
-    .replace(/^Systemic 198 Group\s*/i, 'Systemic 198 ');
-
-const Resource: React.FC<{ item: ResourceItem }> = ({ item }) => (
-  <article className="res">
-    <TypeTile type={item.type} />
-    <div className="res-body">
-      <h4 className="res-title" dir={hasArabic(item.title) ? 'auto' : 'ltr'}>
-        <a href={item.primary_url} target="_blank" rel="noopener noreferrer">
-          {item.title}
-        </a>
-        {item.is_high_yield && <span className="key-badge">Key</span>}
-      </h4>
-      <div className="res-meta">
-        <span className={`res-type tone-${toneForType(item.type)}`}>{TYPE_LABELS[item.type]}</span>
-        {item.duration && <span>{item.duration}</span>}
-        {item.file_size && <span>{item.file_size}</span>}
-        {item.date && <span>{formatShortDate(item.date)}</span>}
-        {item.cohort && !isRedundantCohort(item.cohort, item.date) && (
-          <span className="res-cohort">{item.cohort}</span>
-        )}
-        <a href={item.source_url} target="_blank" rel="noopener noreferrer">
-          {sourceNameForChannel(item.source_channel)} #{item.source_id}
-        </a>
-      </div>
-      {item.context_note && <ContextNote text={item.context_note} />}
-      <PlaylistDrawer item={item} />
-      {item.related_links.length > 0 && (
-        <div className="companion-row">
-          <span className="companion-label">Also in</span>
-          {item.related_links.map((lk, idx) => (
-            <a
-              key={idx}
-              href={lk.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="companion-link"
-            >
-              {shortCompanionLabel(lk.label)}
-              {lk.meta ? ` · ${lk.meta}` : ''}
-            </a>
-          ))}
-        </div>
-      )}
-    </div>
-    <a
-      href={item.primary_url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="btn btn-soft res-action"
-      aria-label={`${actionLabelForUrl(item.primary_url, item.type)}: ${item.title}`}
-    >
-      {shortActionLabelForUrl(item.primary_url, item.type)}
-      <ArrowUpRight size={14} />
-    </a>
-  </article>
-);
 
 export const ResourceList: React.FC<ResourceListProps> = ({ items, viewMode }) => (
   <div className={viewMode === 'cards' ? 'res-grid' : 'res-list'}>
