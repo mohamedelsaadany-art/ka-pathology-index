@@ -1,0 +1,158 @@
+/**
+ * Visual check of the phone site. Taps through every menu as a phone would,
+ * saves pictures (pages, search, transition frames) and reports layout faults.
+ *
+ *   npm run build && npx vite preview --port 4173
+ *   node qa/phone-check.cjs [output folder]      (needs Playwright + Chromium)
+ */
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+
+const BASE = process.env.QA_URL || 'http://localhost:4173/';
+const OUT = path.resolve(process.argv[2] || 'qa/out');
+fs.mkdirSync(OUT, { recursive: true });
+
+const PAGES = {
+  home: 'home',
+  modules: 'modules',
+  playlists: 'module/orientation/playlists',
+  practical: 'track/practical',
+  revisions: 'track/revisions',
+  books: 'track/books-files',
+  systemic: 'track/systemic-pathology',
+  cns: 'module/systemic-pathology/mcq-chapters',
+  voice: 'module/community-extras/voice-notes',
+};
+const problems = [];
+
+/** Runs in the page: things a person would call a mistake. */
+function findFaults() {
+  const out = [];
+  const label = (e) => `${e.className || e.tagName} "${(e.textContent || '').trim().slice(0, 34)}"`;
+  if (document.documentElement.scrollWidth > document.documentElement.clientWidth) out.push('page scrolls sideways');
+  for (const e of document.querySelectorAll('button, a, h1, h2, select')) {
+    const r = e.getBoundingClientRect();
+    if (!r.width || !e.checkVisibility()) continue;
+    const scroller = e.closest('.module-strip, .search-filter-row');
+    if (!scroller && (r.left < -1 || r.right > innerWidth + 1)) out.push(`off screen: ${label(e)}`);
+    if (!e.matches('.ph-tile') && e.scrollWidth > e.clientWidth + 2 && e.clientWidth && getComputedStyle(e).display !== 'inline')
+      out.push(`text spills out: ${label(e)}`);
+    if (/BUTTON|SELECT/.test(e.tagName) && r.height < 32) out.push(`tap target ${Math.round(r.height)}px: ${label(e)}`);
+  }
+  // Text contrast against the nearest painted background
+  const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const rgb = (c) => {
+    cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1);
+    return [...cv.getImageData(0, 0, 1, 1).data];
+  };
+  const lum = (c) => {
+    const f = c.slice(0, 3).map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
+  };
+  for (const e of document.querySelectorAll('body *')) {
+    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || !e.checkVisibility()) continue;
+    if (e.closest('.thumb, option')) continue;
+    let q = e, bg;
+    while (q) {
+      const glider = q.querySelector(':scope > .glider');
+      bg = rgb(getComputedStyle(glider || q).backgroundColor);
+      if (bg[3] > 250) break;
+      q = q.parentElement;
+    }
+    if (!q) continue;
+    const a = lum(rgb(getComputedStyle(e).color)), b = lum(bg);
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    if (ratio < 4.5) out.push(`low contrast ${ratio.toFixed(1)}: ${label(e)}`);
+  }
+  return [...new Set(out)];
+}
+
+async function newPhone(browser, theme, width = 390) {
+  const ctx = await browser.newContext({
+    viewport: { width, height: 844 }, isMobile: true, hasTouch: true, ignoreHTTPSErrors: true,
+  });
+  await ctx.addInitScript((t) => { try { localStorage.setItem('ka_path_theme_v1', t); } catch { /* blank page */ } }, theme);
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => problems.push(`[${theme}] script error: ${e.message}`));
+  return page;
+}
+const note = (where, list) => list.forEach((f) => problems.push(`${where}: ${f}`));
+
+async function pages(browser, theme, width) {
+  const p = await newPhone(browser, theme, width);
+  for (const [name, hash] of Object.entries(PAGES)) {
+    await p.goto(BASE + '#' + hash);
+    await p.waitForTimeout(700);
+    note(`${name} ${theme} ${width}`, await p.evaluate(findFaults));
+    if (width === 390) await p.screenshot({ path: `${OUT}/${theme}-${name}.png`, fullPage: name === 'home' });
+  }
+  // Open one of everything that expands
+  await p.goto(BASE + '#' + PAGES.playlists);
+  await p.waitForTimeout(400);
+  await p.locator('.res-toggle').first().tap();
+  await p.waitForTimeout(400);
+  note(`playlist open ${theme} ${width}`, await p.evaluate(findFaults));
+  if (width === 390) await p.screenshot({ path: `${OUT}/${theme}-playlist-open.png` });
+  await p.locator('.search-trigger').tap();
+  await p.waitForTimeout(450);
+  if (width === 390) await p.screenshot({ path: `${OUT}/${theme}-search.png` });
+  await p.keyboard.type('renal');
+  await p.waitForTimeout(250);
+  note(`search ${theme} ${width}`, await p.evaluate(findFaults));
+  if (width === 390) await p.screenshot({ path: `${OUT}/${theme}-search-typed.png` });
+  await p.context().close();
+}
+
+/** Slows each transition down 10x in the browser and photographs evenly spaced moments. */
+async function transitions(browser) {
+  const p = await newPhone(browser, 'light');
+  const cdp = await p.context().newCDPSession(p);
+  await cdp.send('Animation.enable');
+  const steps = [
+    ['tab', '#home', '.mobile-tab:nth-child(4)'],
+    ['tile', '#home', '.ph-systemic-pathology'],
+    ['chapter', '#track/systemic-pathology', '.module-strip .chip:nth-child(3)'],
+    ['search', '#home', '.search-trigger'],
+  ];
+  for (const [name, from, target] of steps) {
+    await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 });
+    await p.goto('about:blank');
+    await p.goto(BASE + from);
+    await p.waitForTimeout(700);
+    await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.08 });
+    await p.locator(target).tap({ noWaitAfter: true });
+    for (let i = 0; i < 5; i++) {
+      await p.screenshot({ path: `${OUT}/move-${name}-${i}.png` });
+      await p.waitForTimeout(550);
+    }
+  }
+  // Real-speed smoothness: longest gap between painted frames during each move
+  await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 });
+  for (const [name, from, target] of steps) {
+    await p.goto('about:blank');
+    await p.goto(BASE + from);
+    await p.waitForTimeout(700);
+    await p.evaluate(() => {
+      window.__gaps = []; let last = performance.now(); const end = last + 900;
+      const tick = (t) => { __gaps.push(t - last); last = t; if (t < end) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    });
+    await p.locator(target).tap({ noWaitAfter: true });
+    await p.waitForTimeout(1000);
+    const gaps = await p.evaluate(() => __gaps.slice(1).sort((a, b) => b - a));
+    console.log(`smoothness ${name}: longest frame ${gaps[0].toFixed(0)}ms, over 34ms: ${gaps.filter((g) => g > 34).length}`);
+  }
+  await p.context().close();
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  await Promise.all([
+    pages(browser, 'light', 390), pages(browser, 'dark', 390),
+    pages(browser, 'light', 320), pages(browser, 'light', 430),
+  ]);
+  await transitions(browser);
+  await browser.close();
+  console.log(problems.length ? `${problems.length} problems:\n` + problems.join('\n') : 'No layout problems found.');
+})();

@@ -11,3 +11,4 @@ data/raw/*.checkpoint.json
 /data/
 .env
 *.tsbuildinfo
+site/qa/out/
