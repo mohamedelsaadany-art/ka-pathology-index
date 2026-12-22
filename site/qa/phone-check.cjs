@@ -174,6 +174,7 @@ async function transitions(browser) {
     ['tile', '#home', '.ph-systemic-pathology'],
     ['chapter', '#track/systemic-pathology', '.module-strip .chip:nth-child(3)'],
     ['search', '#home', '.search-trigger'],
+    ['theme', '#home', '.topbar-inner > .icon-btn:last-child'],
   ];
   for (const [name, from, target] of steps) {
     await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 });
@@ -201,6 +202,18 @@ async function transitions(browser) {
   const landed = await p.evaluate(() => [location.hash, document.querySelector('.page-title')?.textContent]);
   if (landed[0] !== '#track/revisions' || !/Revision/.test(landed[1])) problems.push(`quick taps landed on ${landed}`);
 
+  // Two quick theme taps end where they started, and the page is usable afterwards
+  const theme = () => p.evaluate(() => [document.documentElement.dataset.theme, document.documentElement.dataset.morph || '']);
+  const before = (await theme())[0];
+  const sun = await p.locator('.topbar-inner > .icon-btn:last-child').boundingBox();
+  for (let i = 0; i < 2; i++) {
+    await p.touchscreen.tap(sun.x + 20, sun.y + 20);
+    await p.waitForTimeout(250);
+  }
+  await p.waitForTimeout(1200);
+  const after = await theme();
+  if (after[0] !== before || after[1]) problems.push(`theme after two taps: ${after}, started ${before}`);
+
   // Real-speed smoothness: longest gap between painted frames during each move
   await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 });
   for (const [name, from, target] of steps) {
@@ -208,7 +221,7 @@ async function transitions(browser) {
     await p.goto(BASE + from);
     await p.waitForTimeout(700);
     await p.evaluate(() => {
-      window.__gaps = []; let last = performance.now(); const end = last + 900;
+      window.__gaps = []; let last = performance.now(); const end = last + 1000;
       const tick = (t) => { __gaps.push(t - last); last = t; if (t < end) requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
     });
