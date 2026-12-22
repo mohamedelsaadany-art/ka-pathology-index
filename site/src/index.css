@@ -350,7 +350,7 @@ kbd {
 .view-toggle button {
   position: relative;
   /* Swaps as the highlight passes, so a name is never the same colour as what is behind it */
-  transition: color 0.07s 0.1s;
+  transition: color 0.06s 0.04s;
 }
 .module-strip .chip {
   background: none;
