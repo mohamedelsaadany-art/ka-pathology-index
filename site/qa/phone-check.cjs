@@ -4,6 +4,9 @@
  *
  *   npm run build && npx vite preview --port 4173
  *   node qa/phone-check.cjs [output folder]      (needs Playwright + Chromium)
+ *
+ * Also run it against the dev server (QA_URL=http://127.0.0.1:5173/): React runs
+ * effects twice there, which can break animations that work in the build.
  */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -163,6 +166,40 @@ async function goingBack(browser) {
   await q.context().close();
 }
 
+/** The highlight must really travel, the chapter row must stay put, and the right tab must be lit. */
+async function menus(browser) {
+  const p = await newPhone(browser, 'light');
+  const steps = [
+    ['tab', 'home', '.mobile-tab:nth-child(4)', '.mobile-tab', 'Practical'],
+    ['chapter', 'module/general-pathology/inflammation-repair', '.module-strip .chip:nth-child(3)', '.module-strip', 'Modules'],
+    ['orientation', 'module/orientation/playlists', '.module-strip .chip:nth-child(2)', '.module-strip', 'Playlists'],
+  ];
+  for (const [name, hash, target, menu, tab] of steps) {
+    await p.goto('about:blank');
+    await p.goto(BASE + '#' + hash);
+    await p.waitForTimeout(900);
+    const rowY = () => p.evaluate(() => document.querySelector('.module-strip')?.getBoundingClientRect().top ?? null);
+    const before = await rowY();
+    const widths = await p.evaluate(async ([target, menu]) => {
+      document.querySelector(target).click();
+      const seen = [];
+      const end = performance.now() + 700;
+      while (performance.now() < end) {
+        await new Promise(requestAnimationFrame);
+        const g = document.querySelector(`${menu} .glider`);
+        if (g) seen.push(g.offsetWidth);
+      }
+      return [Math.max(...seen), seen.at(-1)];
+    }, [target, menu]);
+    if (widths[0] < widths[1] * 1.2) problems.push(`${name}: highlight jumped instead of stretching (${widths})`);
+    const after = await rowY();
+    if (before !== null && Math.abs(before - after) > 1) problems.push(`${name}: chapter row moved ${before} to ${after}`);
+    const lit = await p.locator('.mobile-tab.active').innerText();
+    if (lit !== tab) problems.push(`${name}: ${lit} tab is lit, wanted ${tab}`);
+  }
+  await p.context().close();
+}
+
 /** Slows each transition down 10x in the browser and photographs evenly spaced moments. */
 async function transitions(browser) {
   const p = await newPhone(browser, 'light');
@@ -237,7 +274,7 @@ async function transitions(browser) {
   const browser = await chromium.launch();
   await Promise.all([
     pages(browser, 'light', 390), pages(browser, 'dark', 390),
-    pages(browser, 'light', 320), pages(browser, 'light', 430), goingBack(browser),
+    pages(browser, 'light', 320), pages(browser, 'light', 430), goingBack(browser), menus(browser),
   ]);
   await transitions(browser);
   await browser.close();
