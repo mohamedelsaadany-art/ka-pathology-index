@@ -49,6 +49,20 @@ type PageMode =
   | { kind: 'track'; trackId: string }
   | { kind: 'module'; trackId: string; moduleId: string };
 
+/** Left-to-right place of a page in the menus, so content travels the way the highlight does. */
+function pagePlace(p: PageMode): number {
+  if (p.kind === 'home') return 0;
+  if (p.kind === 'modules') return 1;
+  const track = catalog.tracks.find((t) => t.id === p.trackId);
+  const chapter =
+    p.kind === 'module' ? 1 + (track?.modules.findIndex((m) => m.id === p.moduleId) ?? 0) : 0;
+  const tab =
+    p.kind === 'module' && p.moduleId === 'playlists'
+      ? 3
+      : ({ practical: 4, revisions: 5, 'books-files': 6 }[p.trackId] ?? 2);
+  return tab + chapter / 100;
+}
+
 /** How a page was left: restored when the student comes back to it. */
 type PageView = { scroll: number; filterGroup: string; localSearch: string };
 
@@ -242,7 +256,6 @@ export default function App() {
 
   const mainRef = useRef<HTMLElement>(null);
   const shownPage = useRef(page);
-  const morphing = useRef(false);
 
   // How each visited page was left, by its place in this tab's history.
   const visits = useRef<PageView[]>([]);
@@ -256,14 +269,18 @@ export default function App() {
   };
 
   const showPage = (next: PageMode, source?: HTMLElement | null, view?: PageView) => {
-    morphing.current = Boolean(source);
+    const prev = pageRef.current;
+    const sameTrack = 'trackId' in prev && 'trackId' in next && prev.trackId === next.trackId;
     pendingScroll.current = view?.scroll ?? 0;
     pageRef.current = next;
-    morph(() => {
-      setPage(next);
-      setFilterGroup(view?.filterGroup ?? 'all');
-      setLocalSearch(view?.localSearch ?? '');
-    }, source);
+    morph(
+      () => {
+        setPage(next);
+        setFilterGroup(view?.filterGroup ?? 'all');
+        setLocalSearch(view?.localSearch ?? '');
+      },
+      { source, sameTrack, direction: pagePlace(next) < pagePlace(prev) ? -1 : 1 }
+    );
   };
 
   // Before paint, so a page never flashes at the wrong position.
@@ -271,11 +288,11 @@ export default function App() {
     window.scrollTo({ top: pendingScroll.current, behavior: 'instant' });
   }, [page]);
 
-  // Content settles in on the compositor, so the menu highlight never waits for it.
+  // Browsers without view transitions still get a soft arrival.
   useLayoutEffect(() => {
     const prev = shownPage.current;
     shownPage.current = page;
-    if (toHash(prev) === toHash(page) || morphing.current) return;
+    if (toHash(prev) === toHash(page) || 'startViewTransition' in document) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const sameTrack = 'trackId' in prev && 'trackId' in page && prev.trackId === page.trackId;
     const target = sameTrack

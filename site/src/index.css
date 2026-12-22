@@ -394,47 +394,33 @@ kbd {
 .topbar {
   view-transition-name: topbar;
 }
+/* Taps still land while a morph is playing */
+::view-transition {
+  pointer-events: none;
+}
 ::view-transition-group(*) {
-  animation-duration: 0.46s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-duration: 0.48s;
+  animation-timing-function: cubic-bezier(0.3, 0.85, 0.25, 1);
 }
-/* One page leaves before the next arrives, so they never show through each other */
-::view-transition-old(root) {
-  animation: page-out 0.12s linear both;
-}
-::view-transition-new(root) {
-  animation: page-in 0.26s 0.1s var(--ease) both;
-}
-@keyframes page-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes page-in {
-  from {
-    opacity: 0;
-  }
-}
-/* The bar stays live so its highlight can glide during the page change */
-::view-transition-group(topbar) {
+
+/* Menus stay live so their highlight can stretch during the change */
+::view-transition-group(topbar),
+::view-transition-group(module-strip) {
   z-index: 10;
 }
-::view-transition-old(topbar) {
+::view-transition-old(topbar),
+::view-transition-old(module-strip) {
   display: none;
 }
-::view-transition-new(topbar) {
+::view-transition-new(topbar),
+::view-transition-new(module-strip) {
   animation: none;
 }
-/* The tapped tile opens like a window: nothing inside it stretches */
+
+/* Header: one shape that changes size and colour; only the words swap */
 ::view-transition-image-pair(page-head) {
   overflow: clip;
-  background: var(--morph-colour);
-  animation: square-off 0.46s var(--ease) both;
-}
-@keyframes square-off {
-  from {
-    border-radius: 22px;
-  }
+  animation: recolour 0.48s cubic-bezier(0.3, 0.85, 0.25, 1) both;
 }
 ::view-transition-old(page-head),
 ::view-transition-new(page-head) {
@@ -444,11 +430,53 @@ kbd {
   object-fit: none;
   object-position: left top;
 }
-::view-transition-old(page-head) {
-  animation: page-out 0.07s linear both;
+@keyframes recolour {
+  from {
+    background: var(--morph-from);
+  }
+  to {
+    background: var(--morph-to);
+  }
 }
+@keyframes recolour-tile {
+  from {
+    border-radius: 22px;
+    background: var(--morph-from);
+  }
+  to {
+    background: var(--morph-to);
+  }
+}
+[data-morph="open"]::view-transition-image-pair(page-head) {
+  animation-name: recolour-tile;
+}
+
+/* The old page leaves before the next arrives, so they never show through each other */
+::view-transition-old(root),
+::view-transition-old(page-head) {
+  animation: leave 0.15s cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(root),
 ::view-transition-new(page-head) {
-  animation: page-in 0.2s 0.07s linear both;
+  animation: arrive 0.36s 0.11s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+[data-morph="forward"] {
+  --travel: 56px;
+}
+[data-morph="back"] {
+  --travel: -56px;
+}
+@keyframes leave {
+  to {
+    transform: translateX(calc(var(--travel, 0px) * -0.6));
+    opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    transform: translateX(var(--travel, 0px));
+    opacity: 0;
+  }
 }
 
 /* ---------- Top bar ---------- */
@@ -906,11 +934,10 @@ kbd {
 
 /* ---------- Track, module & directory pages ---------- */
 .page-head {
-  margin-bottom: 24px;
-  padding: 38px 0 32px;
+  /* Edge to edge while its content keeps the page margins */
+  margin: 0 calc(50% - 50vw) 24px;
+  padding: 38px calc(50vw - 50%) 32px;
   background: var(--head-bg);
-  box-shadow: 0 0 0 100vmax var(--head-bg);
-  clip-path: inset(0 -100vmax);
 }
 .page-head-top {
   display: flex;
