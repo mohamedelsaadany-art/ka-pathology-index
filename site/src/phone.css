@@ -43,10 +43,10 @@
     isolation: isolate;
     overflow: hidden;
     padding: 24px 16px 18px;
-    background: #f9c6db;
+    --banner: #f9c6db;
   }
   [data-theme="dark"] .ph-hero {
-    background: #3b1553;
+    --banner: #3b1553;
   }
   .ph-hero .tissue {
     top: -34px;
