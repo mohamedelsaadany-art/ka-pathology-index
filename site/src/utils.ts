@@ -80,6 +80,7 @@ export function isYouTubeUrl(url: string): boolean {
 }
 
 export function sourceNameForChannel(channel: string): string {
+  if (channel === 'youtube') return 'YouTube channel';
   return channel === 'generalpatheman' ? 'Main Channel' : 'Systemic 198 Group';
 }
 

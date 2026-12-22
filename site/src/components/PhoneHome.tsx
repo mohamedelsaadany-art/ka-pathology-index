@@ -18,6 +18,8 @@ import { TissueField } from './TissueField';
 interface PhoneHomeProps {
   tracks: CurriculumTrack[];
   topics: { label: string; trackId: string; moduleId: string }[];
+  playlistCount: number;
+  onPlaylists: (source: HTMLElement) => void;
   onSearch: () => void;
   onOpen: (trackId: string, moduleId: string | null, source: HTMLElement) => void;
 }
@@ -33,16 +35,22 @@ const SHELVES: {
   moduleId: string | null;
   Icon: typeof Activity;
 }[] = [
-  { label: 'Playlists', trackId: 'orientation', moduleId: 'playlists', Icon: ListVideo },
   { label: 'Practical', trackId: 'practical', moduleId: null, Icon: Microscope },
   { label: 'Revisions', trackId: 'revisions', moduleId: null, Icon: Flame },
   { label: 'Books & Q&A', trackId: 'books-files', moduleId: null, Icon: BookOpen },
   { label: 'Voice notes', trackId: 'community-extras', moduleId: null, Icon: Headphones },
-  { label: 'Start here', trackId: 'orientation', moduleId: 'module-orientation', Icon: Compass },
+  { label: 'Start here', trackId: 'orientation', moduleId: null, Icon: Compass },
 ];
 
 /** The top of Home on phones: everything a student needs within the first screen. */
-export const PhoneHome: React.FC<PhoneHomeProps> = ({ tracks, topics, onSearch, onOpen }) => {
+export const PhoneHome: React.FC<PhoneHomeProps> = ({
+  tracks,
+  topics,
+  playlistCount,
+  onPlaylists,
+  onSearch,
+  onOpen,
+}) => {
   const countFor = (trackId: string, moduleId: string | null) => {
     const track = tracks.find((t) => t.id === trackId);
     return moduleId
@@ -91,11 +99,20 @@ export const PhoneHome: React.FC<PhoneHomeProps> = ({ tracks, topics, onSearch, 
         </div>
 
         <div className="ph-shelves">
+          <button
+            type="button"
+            className="ph-shelf"
+            onClick={(e) => onPlaylists(e.currentTarget)}
+          >
+            <ListVideo size={22} aria-hidden="true" />
+            <span className="ph-shelf-label">Playlists</span>
+            <span className="ph-shelf-count">{playlistCount}</span>
+          </button>
           {SHELVES.map(({ label, trackId, moduleId, Icon }, i) => (
             <button
               key={label}
               type="button"
-              className={`ph-shelf ${i % 2 ? 'part-pink' : ''}`}
+              className={`ph-shelf ${i % 2 ? '' : 'part-pink'}`}
               onClick={(e) => onOpen(trackId, moduleId, e.currentTarget)}
             >
               <Icon size={22} aria-hidden="true" />

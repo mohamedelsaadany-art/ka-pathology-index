@@ -856,7 +856,7 @@ kbd {
 
 .track-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin-top: 16px;
 }
@@ -998,6 +998,22 @@ kbd {
 .breadcrumb button:hover {
   color: var(--accent);
 }
+.page-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.page-head-row .btn {
+  flex-shrink: 0;
+  background: var(--bg);
+}
+.page-head-row .btn:hover {
+  background: var(--accent-solid);
+}
+.acc-group + .acc-group {
+  margin-top: 12px;
+}
 .copy-link {
   flex-shrink: 0;
 }
@@ -1030,6 +1046,9 @@ kbd {
   gap: 36px;
   padding: 26px 0;
   border-top: 1px solid var(--border);
+}
+.directory-row .chip-row:empty {
+  display: none;
 }
 .directory-row .chip-row {
   align-content: flex-start;
@@ -1363,6 +1382,9 @@ kbd {
   font-size: 0.9rem;
   font-weight: 500;
 }
+.res-links:empty {
+  display: none;
+}
 .res-links a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1599,15 +1621,6 @@ kbd {
 @media (max-width: 1080px) {
   .stats {
     grid-template-columns: repeat(4, 1fr);
-  }
-  .track-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .track-card {
-    grid-column: span 2;
-  }
-  .track-card:nth-child(n + 4) {
-    grid-column: span 3;
   }
   .source-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

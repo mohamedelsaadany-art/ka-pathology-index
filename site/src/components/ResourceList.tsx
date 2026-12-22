@@ -133,9 +133,11 @@ const Details: React.FC<{ item: ResourceItem; lines: string[] }> = ({ item, line
       </p>
     ))}
     <div className="res-links">
-      <a href={item.source_url} target="_blank" rel="noopener noreferrer">
-        {sourceNameForChannel(item.source_channel)} #{item.source_id}
-      </a>
+      {item.source_url !== item.primary_url && (
+        <a href={item.source_url} target="_blank" rel="noopener noreferrer">
+          {sourceNameForChannel(item.source_channel)} #{item.source_id}
+        </a>
+      )}
       {item.related_links.map((lk, i) => (
         <a key={i} href={lk.url} target="_blank" rel="noopener noreferrer">
           {lk.label

@@ -15,6 +15,7 @@ import {
   LayoutGrid,
   Link2,
   List,
+  ListVideo,
   Microscope,
   Moon,
   Play,
@@ -23,8 +24,8 @@ import {
   Stethoscope,
   Sun,
 } from 'lucide-react';
-import catalogRaw from './data/catalog.json';
-import type { CatalogData, ResourceItem, SourceLink } from './types';
+import { catalog, channelPlaylists } from './data';
+import type { ResourceItem, SourceLink } from './types';
 import {
   FILTER_GROUPS,
   formatShortDate,
@@ -35,17 +36,17 @@ import {
 import { morph, wave } from './morph';
 import { Glider } from './components/Glider';
 import { PhoneHome } from './components/PhoneHome';
+import { PlaylistsPage } from './components/PlaylistsPage';
 import { ResourceList } from './components/ResourceList';
 import { CommandSearch, type SearchAnchor } from './components/CommandSearch';
 import { SectionAccordion } from './components/SectionAccordion';
 import { Staff } from './components/Staff';
 import { TissueField } from './components/TissueField';
 
-const catalog = catalogRaw as CatalogData;
-
 type PageMode =
   | { kind: 'home' }
   | { kind: 'modules' }
+  | { kind: 'playlists' }
   | { kind: 'track'; trackId: string }
   | { kind: 'module'; trackId: string; moduleId: string };
 
@@ -53,10 +54,11 @@ type PageMode =
 function pagePlace(p: PageMode): number {
   if (p.kind === 'home') return 0;
   if (p.kind === 'modules') return 1;
+  if (p.kind === 'playlists') return 3;
   const track = catalog.tracks.find((t) => t.id === p.trackId);
   const chapter =
     p.kind === 'module' ? 1 + (track?.modules.findIndex((m) => m.id === p.moduleId) ?? 0) : 0;
-  const tab = { orientation: 3, practical: 4, revisions: 5, 'books-files': 6 }[p.trackId] ?? 2;
+  const tab = { practical: 4, revisions: 5, 'books-files': 6 }[p.trackId] ?? 2;
   return tab + chapter / 100;
 }
 
@@ -67,6 +69,8 @@ function parseHash(hashStr: string): PageMode {
   const clean = hashStr.replace(/^#\/?/, '').trim();
   if (!clean || clean === 'home') return { kind: 'home' };
   if (clean === 'modules' || clean === 'courses') return { kind: 'modules' };
+  // The second address is where playlists used to live; shared links still use it.
+  if (clean === 'playlists' || clean === 'module/orientation/playlists') return { kind: 'playlists' };
   const parts = clean.split('/');
   if (parts[0] === 'track' && parts[1]) {
     if (catalog.tracks.some((t) => t.id === parts[1])) {
@@ -88,6 +92,8 @@ function toHash(p: PageMode): string {
       return '#home';
     case 'modules':
       return '#modules';
+    case 'playlists':
+      return '#playlists';
     case 'track':
       return `#track/${p.trackId}`;
     case 'module':
@@ -368,7 +374,7 @@ export default function App() {
         }
       }
     }
-    return out;
+    return [...channelPlaylists.map((p) => p.item), ...out];
   }, []);
 
   /** `source` is the tapped card or topic, which grows into the new page's header. */
@@ -417,8 +423,7 @@ export default function App() {
 
   const effectiveViewMode: 'list' | 'cards' = isMobile ? 'list' : viewMode;
 
-  const isPlaylistsActive =
-    (page.kind === 'track' || page.kind === 'module') && page.trackId === 'orientation';
+  const isPlaylistsActive = page.kind === 'playlists';
   const isPracticalActive =
     (page.kind === 'track' || page.kind === 'module') && page.trackId === 'practical';
   const isRevisionsActive =
@@ -428,7 +433,6 @@ export default function App() {
   const isPhoneModulesActive =
     page.kind === 'modules' ||
     ((page.kind === 'track' || page.kind === 'module') &&
-      !isPlaylistsActive &&
       !isPracticalActive &&
       !isRevisionsActive);
   const isModulesActive = isPhoneModulesActive && !isBooksActive;
@@ -480,7 +484,7 @@ export default function App() {
     {
       label: 'Playlists',
       active: isPlaylistsActive,
-      to: { kind: 'module', trackId: 'orientation', moduleId: 'playlists' },
+      to: { kind: 'playlists' },
     },
     { label: 'Practical', active: isPracticalActive, to: { kind: 'track', trackId: 'practical' } },
     { label: 'Revisions', active: isRevisionsActive, to: { kind: 'track', trackId: 'revisions' } },
@@ -573,6 +577,8 @@ export default function App() {
           <PhoneHome
             tracks={catalog.tracks}
             topics={QUICK_TOPICS}
+            playlistCount={channelPlaylists.length}
+            onPlaylists={(source) => navigate({ kind: 'playlists' }, source)}
             onSearch={() => openSearch()}
             onOpen={(trackId, moduleId, source) =>
               navigate(
@@ -709,6 +715,20 @@ export default function App() {
                       ))}
                   </div>
                   <div className="track-grid">
+                    <button
+                      type="button"
+                      className="track-card"
+                      onClick={(e) => navigate({ kind: 'playlists' }, e.currentTarget)}
+                    >
+                      <span className="track-icon">
+                        <ListVideo size={20} />
+                      </span>
+                      <span className="track-title">Playlists</span>
+                      <span className="track-desc">
+                        Every playlist on Dr. Eman&rsquo;s YouTube channel, with all its lectures.
+                      </span>
+                      <span className="count">{channelPlaylists.length}</span>
+                    </button>
                     {catalog.tracks
                       .filter((tr) => !CORE_TRACKS.includes(tr.id))
                       .map((tr) => (
@@ -742,6 +762,17 @@ export default function App() {
             </>
           )}
 
+          {page.kind === 'playlists' && (
+            <PlaylistsPage
+              kind={filterGroup}
+              onKind={setFilterGroup}
+              query={localSearch}
+              onQuery={setLocalSearch}
+              viewMode={effectiveViewMode}
+              channelUrl={catalog.sources[0].url}
+            />
+          )}
+
           {page.kind === 'modules' && (
             <>
               <div className="page-head">
@@ -770,7 +801,7 @@ export default function App() {
                       </span>
                     </button>
                     <div className="chip-row">
-                      {tr.modules.map((mod) => (
+                      {tr.modules.length > 1 && tr.modules.map((mod) => (
                         <button
                           key={mod.id}
                           type="button"
@@ -1002,7 +1033,11 @@ export default function App() {
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         items={allItems}
-        onJumpToModule={(trackId, moduleId) => navigate({ kind: 'module', trackId, moduleId })}
+        onJumpToModule={(trackId, moduleId) =>
+          navigate(
+            trackId === 'playlists' ? { kind: 'playlists' } : { kind: 'module', trackId, moduleId }
+          )
+        }
       />
     </div>
   );

@@ -117,6 +117,7 @@ def main() -> None:
     idx_lines.append("")
     (DOCS_DIR / "INDEX.md").write_text("\n".join(idx_lines), encoding="utf-8")
 
+    channel = json.loads((ROOT / "site" / "src" / "data" / "playlists.json").read_text(encoding="utf-8"))["playlists"]
     # README.md
     readme = [
         "# Dr. Eman Khaled Pathology Index",
@@ -131,7 +132,7 @@ def main() -> None:
         "| :--- | ---: |",
         f"| Curated Module & Lecture Links | **{st['total_curated_items']}** |",
         f"| YouTube Lectures (titled + durations) | **{st['total_youtube_videos']}** |",
-        f"| YouTube Playlists Expanded | **{st['total_playlists']}** ({st['total_playlist_entries']} lectures) |",
+        f"| YouTube Playlists on the Channel | **{len(channel)}** ({len({v['id'] for p in channel for v in p['videos']})} videos) |",
         f"| Books, Q&A Sheets & PDFs | **{st['total_documents']}** |",
         f"| Practical Slides, Jars & Drills | **{st['total_practical_items']}** |",
         f"| Revisions & Exam Night Videos | **{st['total_revisions']}** |",

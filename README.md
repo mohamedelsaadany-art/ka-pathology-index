@@ -10,7 +10,7 @@
 | :--- | ---: |
 | Curated Module & Lecture Links | **576** |
 | YouTube Lectures (titled + durations) | **223** |
-| YouTube Playlists Expanded | **16** (195 lectures) |
+| YouTube Playlists on the Channel | **105** (504 videos) |
 | Books, Q&A Sheets & PDFs | **234** |
 | Practical Slides, Jars & Drills | **99** |
 | Revisions & Exam Night Videos | **148** |
@@ -19,7 +19,7 @@
 
 ## Browse by Track (Markdown)
 
-- **[Orientation, Study Method & Playlists](docs/orientation.md)** — 30 items · _Start here: module introductions, how to study pathology, how to use the microscope, and all 16 official YouTube playlists._
+- **[Orientation & Study Method](docs/orientation.md)** — 30 items · _Start here: module introductions, how to study pathology, and how to use the microscope._
 - **[General Pathology (2nd Year · 208 & 210)](docs/general-pathology.md)** — 72 items · _Complete 2nd-year curriculum: Inflammation, Repair, Disorders of Growth, Neoplasia, Blood Flow, Infections, TB, Bilharziasis & Module 210 CVS._
 - **[Systemic Pathology (3rd Year · Module 310)](docs/systemic-pathology.md)** — 62 items · _Organ-system pathology lectures organized by system with paired whiteboards, notes, and cohort tags (2025/26 & 2027)._
 - **[Practical Pathology (Slides, Jars & Atlases)](docs/practical.md)** — 99 items · _Histopathology microscope slides, gross pathology jars, data show sessions, case drills, and practical orientation._

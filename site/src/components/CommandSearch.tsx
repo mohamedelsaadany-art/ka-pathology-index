@@ -120,10 +120,13 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
       index: number;
     }[] = [];
     if (includePlVids) {
+      // One lecture is often in several playlists: list it once, from the newest.
+      const listed = new Set<string>();
       for (const it of items) {
         if (it.playlist_videos && it.playlist_videos.length > 0) {
           for (const v of it.playlist_videos) {
-            if (v.title.toLowerCase().includes(q)) {
+            if (v.title.toLowerCase().includes(q) && !listed.has(v.video_id)) {
+              listed.add(v.video_id);
               playlistVids.push({
                 parent: it,
                 title: v.title,

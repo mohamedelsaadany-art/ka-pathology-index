@@ -19,7 +19,8 @@ fs.mkdirSync(OUT, { recursive: true });
 const PAGES = {
   home: 'home',
   modules: 'modules',
-  playlists: 'module/orientation/playlists',
+  playlists: 'playlists',
+  orientation: 'track/orientation',
   practical: 'track/practical',
   revisions: 'track/revisions',
   books: 'track/books-files',
@@ -152,7 +153,14 @@ async function goingBack(browser) {
   await p.locator('.mobile-tab:nth-child(4)').tap();
   await p.waitForTimeout(500);
   await arrow();
-  await expect('Practical after Playlists', '#module/orientation/playlists', 0);
+  await expect('Practical after Playlists', '#playlists', 0);
+
+  // Addresses shared before the Playlists tab had its own page still open it
+  await p.goto('about:blank');
+  await p.goto(BASE + '#module/orientation/playlists');
+  await p.waitForTimeout(500);
+  const old = await p.locator('.page-title').innerText();
+  if (old !== 'Playlists') problems.push(`old playlists link opened ${old}`);
 
   // A shared link has nothing to go back to, so it goes up a level
   await p.context().close();
@@ -172,7 +180,7 @@ async function menus(browser) {
   const steps = [
     ['tab', 'home', '.mobile-tab:nth-child(4)', '.mobile-tab', 'Practical'],
     ['chapter', 'module/general-pathology/inflammation-repair', '.module-strip .chip:nth-child(3)', '.module-strip', 'Modules'],
-    ['orientation', 'module/orientation/playlists', '.module-strip .chip:nth-child(2)', '.module-strip', 'Playlists'],
+    ['playlist kind', 'playlists', '.module-strip .chip:nth-child(3)', '.module-strip', 'Playlists'],
   ];
   for (const [name, hash, target, menu, tab] of steps) {
     await p.goto('about:blank');
