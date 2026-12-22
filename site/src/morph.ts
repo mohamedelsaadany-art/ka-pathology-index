@@ -86,7 +86,7 @@ export function morph(update: () => void, options: MorphOptions = {}): boolean {
 
 const POINTS = 120;
 const STEPS = 16;
-const RIPPLES = 11;
+const RIPPLES = 13;
 
 /** Outline of a wave front `radius` px from (x, y), with ripples running along it. */
 function waveFront(x: number, y: number, radius: number, height: number, phase: number): string {
@@ -130,8 +130,9 @@ export function wave(update: () => void, button: HTMLElement): void {
       const frames = Array.from({ length: STEPS + 1 }, (_, i) => {
         const t = i / STEPS;
         const spread = t * t * (3 - 2 * t) * 0.65 + t * 0.35;
-        const height = 15 * Math.min(1, t * 5);
-        return { clipPath: waveFront(x, y, reach * spread, height, t * 9) };
+        // Starts as a round drop; the swell builds as the wave travels.
+        const radius = reach * spread;
+        return { clipPath: waveFront(x, y, radius, Math.min(20, radius * 0.055), t * 8) };
       });
       root.animate(frames, {
         duration: 900,
