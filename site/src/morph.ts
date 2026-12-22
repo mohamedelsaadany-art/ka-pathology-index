@@ -9,6 +9,34 @@ interface MorphOptions {
   sameTrack?: boolean;
 }
 
+function canAnimate(): boolean {
+  return (
+    typeof document.startViewTransition === 'function' &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+/** Mid-transition the browser hands every tap to the root element: finish at once and pass it on. */
+function passTapsOn(transition: ViewTransition, after: () => void): void {
+  const root = document.documentElement;
+  const passOn = (e: MouseEvent) => {
+    if (e.target !== root) return;
+    transition.skipTransition();
+    requestAnimationFrame(() => {
+      const hit = document.elementFromPoint(e.clientX, e.clientY);
+      hit?.closest<HTMLElement>('a, button')?.click();
+    });
+  };
+  root.addEventListener('click', passOn);
+  const done = () => {
+    root.removeEventListener('click', passOn);
+    after();
+  };
+  // A newer transition can skip this one; that is expected.
+  transition.ready.catch(() => {});
+  transition.finished.then(done, done);
+}
+
 const HEAD = '.page-head, .ph-hero, .hero';
 
 /**
@@ -17,10 +45,7 @@ const HEAD = '.page-head, .ph-hero, .hero';
  * Returns false when the change was immediate: older browsers, reduced motion.
  */
 export function morph(update: () => void, options: MorphOptions = {}): boolean {
-  if (
-    typeof document.startViewTransition !== 'function' ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
+  if (!canAnimate()) {
     update();
     return false;
   }
@@ -55,22 +80,66 @@ export function morph(update: () => void, options: MorphOptions = {}): boolean {
     if (options.sameTrack) name(strip(), 'module-strip');
     if (head) root.style.setProperty('--morph-to', colour(head));
   });
-  // A newer navigation can skip this one; that is expected.
-  transition.ready.catch(() => {});
-  // Mid-morph the browser hands every tap to the root element: finish at once and pass it on.
-  const passOn = (e: MouseEvent) => {
-    if (e.target !== root) return;
-    transition.skipTransition();
-    requestAnimationFrame(() => {
-      const hit = document.elementFromPoint(e.clientX, e.clientY);
-      hit?.closest<HTMLElement>('a, button')?.click();
-    });
-  };
-  root.addEventListener('click', passOn);
-  const done = () => {
-    release();
-    root.removeEventListener('click', passOn);
-  };
-  transition.finished.then(done, done);
+  passTapsOn(transition, release);
   return true;
+}
+
+const POINTS = 120;
+const STEPS = 16;
+const RIPPLES = 11;
+
+/** Outline of a wave front `radius` px from (x, y), with ripples running along it. */
+function waveFront(x: number, y: number, radius: number, height: number, phase: number): string {
+  const points: string[] = [];
+  for (let i = 0; i < POINTS; i++) {
+    const a = (i / POINTS) * Math.PI * 2;
+    const r = Math.max(
+      0,
+      radius + height * (Math.sin(a * RIPPLES + phase) + 0.45 * Math.sin(a * (RIPPLES - 4) - phase * 1.6))
+    );
+    points.push(`${(x + Math.cos(a) * r).toFixed(1)}px ${(y + Math.sin(a) * r).toFixed(1)}px`);
+  }
+  return `polygon(${points.join(',')})`;
+}
+
+/** Applies a new look to the whole page as a wave spreading out from `button`. */
+export function wave(update: () => void, button: HTMLElement): void {
+  if (!canAnimate()) {
+    update();
+    return;
+  }
+  const box = button.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const reach =
+    Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + 60;
+
+  const root = document.documentElement;
+  // The whole screen is one sheet of water, so the top bar must not be a separate layer.
+  const bar = document.querySelector<HTMLElement>('.topbar');
+  if (bar) bar.style.viewTransitionName = 'none';
+  root.dataset.morph = 'wave';
+
+  const transition = document.startViewTransition(() => flushSync(update));
+  passTapsOn(transition, () => {
+    if (bar) bar.style.viewTransitionName = '';
+    if (root.dataset.morph === 'wave') delete root.dataset.morph;
+  });
+  transition.ready.then(
+    () => {
+      const frames = Array.from({ length: STEPS + 1 }, (_, i) => {
+        const t = i / STEPS;
+        const spread = t * t * (3 - 2 * t) * 0.65 + t * 0.35;
+        const height = 15 * Math.min(1, t * 5);
+        return { clipPath: waveFront(x, y, reach * spread, height, t * 9) };
+      });
+      root.animate(frames, {
+        duration: 900,
+        easing: 'linear',
+        fill: 'both',
+        pseudoElement: '::view-transition-new(root)',
+      });
+    },
+    () => {}
+  );
 }

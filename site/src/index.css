@@ -475,6 +475,21 @@ kbd {
   }
 }
 
+/* Theme change: the new look sits above the old one and is revealed by the wave */
+[data-morph="wave"]::view-transition-old(root),
+[data-morph="wave"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theme-icon {
+  animation: turn-in 0.5s var(--ease);
+}
+@keyframes turn-in {
+  from {
+    transform: rotate(-90deg) scale(0.4);
+  }
+}
+
 /* ---------- Top bar ---------- */
 .topbar {
   position: sticky;

@@ -32,7 +32,7 @@ import {
   saveTheme,
   useIsMobile,
 } from './utils';
-import { morph } from './morph';
+import { morph, wave } from './morph';
 import { Glider } from './components/Glider';
 import { PhoneHome } from './components/PhoneHome';
 import { ResourceList } from './components/ResourceList';
@@ -237,7 +237,8 @@ export default function App() {
     }
   };
 
-  useEffect(() => {
+  // Layout effect: the new colours must be in place when the wave takes its picture.
+  useLayoutEffect(() => {
     const root = document.documentElement;
     root.classList.add('theme-switching');
     root.setAttribute('data-theme', theme);
@@ -534,11 +535,17 @@ export default function App() {
           <button
             type="button"
             className="icon-btn"
-            onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+            onClick={(e) =>
+              wave(() => setTheme((t) => (t === 'light' ? 'dark' : 'light')), e.currentTarget)
+            }
             aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
             title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
           >
-            {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+            {theme === 'light' ? (
+              <Moon key="moon" size={18} className="theme-icon" />
+            ) : (
+              <Sun key="sun" size={18} className="theme-icon" />
+            )}
           </button>
         </div>
 
