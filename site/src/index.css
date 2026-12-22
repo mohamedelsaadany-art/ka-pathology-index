@@ -483,7 +483,7 @@ kbd {
   mix-blend-mode: normal;
 }
 .theme-icon {
-  animation: turn-in 0.5s var(--ease);
+  animation: turn-in 0.3s var(--ease);
 }
 @keyframes turn-in {
   from {
@@ -716,9 +716,17 @@ kbd {
   height: 620px;
   translate: 0 -50%;
 }
-.tissue-specimen {
-  transform-origin: 300px 300px;
-  animation: focus-in 1.4s var(--ease) both;
+.tissue {
+  display: block;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #f3bcd3;
+}
+.tissue img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: focus-in 1.1s var(--ease) both;
 }
 @keyframes focus-in {
   from {

@@ -135,7 +135,7 @@ export function wave(update: () => void, button: HTMLElement): void {
         return { clipPath: waveFront(x, y, radius, Math.min(20, radius * 0.055), t * 8) };
       });
       root.animate(frames, {
-        duration: 900,
+        duration: 480,
         easing: 'linear',
         fill: 'both',
         pseudoElement: '::view-transition-new(root)',
