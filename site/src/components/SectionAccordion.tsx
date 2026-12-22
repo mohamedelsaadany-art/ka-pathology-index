@@ -1,9 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { ResourceItem } from '../types';
 import { ResourceList } from './ResourceList';
 
+/** What was opened on each page, so going back shows it the way it was left. */
+const remembered = new Map<string, { open: boolean; limit: number }>();
+
 interface SectionAccordionProps {
+  /** Identifies this section on this page. */
+  memoryKey: string;
   id: string;
   title: string;
   items: ResourceItem[];
@@ -18,6 +23,7 @@ const FIRST_PAGE = 8;
 const NEXT_PAGE = 12;
 
 export const SectionAccordion: React.FC<SectionAccordionProps> = ({
+  memoryKey,
   id,
   title,
   items,
@@ -26,8 +32,11 @@ export const SectionAccordion: React.FC<SectionAccordionProps> = ({
   forceOpen,
   plain = false,
 }) => {
-  const [open, setOpen] = useState(defaultOpen);
-  const [limit, setLimit] = useState(FIRST_PAGE);
+  const [open, setOpen] = useState(remembered.get(memoryKey)?.open ?? defaultOpen);
+  const [limit, setLimit] = useState(remembered.get(memoryKey)?.limit ?? FIRST_PAGE);
+  useEffect(() => {
+    remembered.set(memoryKey, { open, limit });
+  }, [memoryKey, open, limit]);
   const isOpen = open || forceOpen || plain;
   const shown = items.slice(0, limit);
   const left = items.length - shown.length;

@@ -49,6 +49,9 @@ type PageMode =
   | { kind: 'track'; trackId: string }
   | { kind: 'module'; trackId: string; moduleId: string };
 
+/** How a page was left: restored when the student comes back to it. */
+type PageView = { scroll: number; filterGroup: string; localSearch: string };
+
 function parseHash(hashStr: string): PageMode {
   const clean = hashStr.replace(/^#\/?/, '').trim();
   if (!clean || clean === 'home') return { kind: 'home' };
@@ -241,15 +244,32 @@ export default function App() {
   const shownPage = useRef(page);
   const morphing = useRef(false);
 
-  const showPage = (next: PageMode, source?: HTMLElement | null) => {
+  // How each visited page was left, by its place in this tab's history.
+  const visits = useRef<PageView[]>([]);
+  const depth = useRef<number>(window.history.state?.depth ?? 0);
+  const viewRef = useRef({ filterGroup, localSearch });
+  viewRef.current = { filterGroup, localSearch };
+  const pendingScroll = useRef(0);
+
+  const rememberView = () => {
+    visits.current[depth.current] = { ...viewRef.current, scroll: window.scrollY };
+  };
+
+  const showPage = (next: PageMode, source?: HTMLElement | null, view?: PageView) => {
     morphing.current = Boolean(source);
+    pendingScroll.current = view?.scroll ?? 0;
+    pageRef.current = next;
     morph(() => {
       setPage(next);
-      setFilterGroup('all');
-      setLocalSearch('');
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      setFilterGroup(view?.filterGroup ?? 'all');
+      setLocalSearch(view?.localSearch ?? '');
     }, source);
   };
+
+  // Before paint, so a page never flashes at the wrong position.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: pendingScroll.current, behavior: 'instant' });
+  }, [page]);
 
   // Content settles in on the compositor, so the menu highlight never waits for it.
   useLayoutEffect(() => {
@@ -280,12 +300,21 @@ export default function App() {
   }, [page]);
 
   useEffect(() => {
-    const onHash = () => {
+    window.history.scrollRestoration = 'manual';
+    window.history.replaceState({ depth: depth.current }, '');
+    // Fires for back, forward, and links typed into the address bar.
+    const onPop = (e: PopStateEvent) => {
+      rememberView();
+      const known: number | undefined = e.state?.depth;
+      depth.current = known ?? depth.current + 1;
+      if (known === undefined) window.history.replaceState({ depth: depth.current }, '');
       const next = parseHash(window.location.hash);
-      if (toHash(next) !== toHash(pageRef.current)) showPage(next);
+      if (toHash(next) !== toHash(pageRef.current)) {
+        showPage(next, null, known === undefined ? undefined : visits.current[known]);
+      }
     };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
   }, []);
 
   useEffect(() => {
@@ -328,9 +357,18 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
+    rememberView();
+    depth.current += 1;
+    visits.current.length = depth.current;
+    window.history.pushState({ depth: depth.current }, '', nextHash);
     showPage(next, source);
-    pageRef.current = next;
-    window.location.hash = nextHash;
+  };
+
+  /** Returns to where the student came from; a page opened from a shared link goes up a level. */
+  const goBack = () => {
+    if (depth.current > 0) window.history.back();
+    else if (page.kind === 'module') navigate({ kind: 'track', trackId: page.trackId });
+    else navigate({ kind: 'modules' });
   };
 
   const activeTrack =
@@ -736,13 +774,7 @@ export default function App() {
                     <button
                       type="button"
                       className="crumb-back"
-                      onClick={() =>
-                        navigate(
-                          activeModule
-                            ? { kind: 'track', trackId: activeTrack.id }
-                            : { kind: 'modules' }
-                        )
-                      }
+                      onClick={goBack}
                       aria-label="Go back"
                     >
                       <ArrowLeft size={17} />
@@ -881,6 +913,7 @@ export default function App() {
                         .map((vs) => (
                           <SectionAccordion
                             key={`${toHash(page)}-${vs.key}`}
+                            memoryKey={`${toHash(page)}-${vs.key}`}
                             id={vs.anchorId}
                             title={vs.heading}
                             items={vs.items}
