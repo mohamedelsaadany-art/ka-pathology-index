@@ -57,6 +57,20 @@ export function morph(update: () => void, options: MorphOptions = {}): boolean {
   });
   // A newer navigation can skip this one; that is expected.
   transition.ready.catch(() => {});
-  transition.finished.then(release, release);
+  // Mid-morph the browser hands every tap to the root element: finish at once and pass it on.
+  const passOn = (e: MouseEvent) => {
+    if (e.target !== root) return;
+    transition.skipTransition();
+    requestAnimationFrame(() => {
+      const hit = document.elementFromPoint(e.clientX, e.clientY);
+      hit?.closest<HTMLElement>('a, button')?.click();
+    });
+  };
+  root.addEventListener('click', passOn);
+  const done = () => {
+    release();
+    root.removeEventListener('click', passOn);
+  };
+  transition.finished.then(done, done);
   return true;
 }

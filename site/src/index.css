@@ -394,13 +394,9 @@ kbd {
 .topbar {
   view-transition-name: topbar;
 }
-/* Taps still land while a morph is playing */
-::view-transition {
-  pointer-events: none;
-}
 ::view-transition-group(*) {
   animation-duration: 0.48s;
-  animation-timing-function: cubic-bezier(0.3, 0.85, 0.25, 1);
+  animation-timing-function: cubic-bezier(0.5, 0, 0.12, 1);
 }
 
 /* Menus stay live so their highlight can stretch during the change */
@@ -420,7 +416,7 @@ kbd {
 /* Header: one shape that changes size and colour; only the words swap */
 ::view-transition-image-pair(page-head) {
   overflow: clip;
-  animation: recolour 0.48s cubic-bezier(0.3, 0.85, 0.25, 1) both;
+  animation: recolour 0.48s cubic-bezier(0.5, 0, 0.12, 1) both;
 }
 ::view-transition-old(page-head),
 ::view-transition-new(page-head) {
@@ -454,7 +450,7 @@ kbd {
 /* The old page leaves before the next arrives, so they never show through each other */
 ::view-transition-old(root),
 ::view-transition-old(page-head) {
-  animation: leave 0.15s cubic-bezier(0.4, 0, 1, 1) both;
+  animation: leave 0.14s cubic-bezier(0.4, 0, 1, 1) both;
 }
 ::view-transition-new(root),
 ::view-transition-new(page-head) {
