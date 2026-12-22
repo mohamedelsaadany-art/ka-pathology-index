@@ -281,6 +281,12 @@
   .page-desc {
     display: none;
   }
+  /* One- and two-line titles take the same room, so the chapters below stay put */
+  .page-head:has(+ .module-strip) .page-title {
+    display: flex;
+    align-items: center;
+    min-height: 2.16em;
+  }
 
   .module-strip {
     flex-wrap: nowrap;

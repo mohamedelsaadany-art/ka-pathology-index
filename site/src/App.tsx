@@ -56,10 +56,7 @@ function pagePlace(p: PageMode): number {
   const track = catalog.tracks.find((t) => t.id === p.trackId);
   const chapter =
     p.kind === 'module' ? 1 + (track?.modules.findIndex((m) => m.id === p.moduleId) ?? 0) : 0;
-  const tab =
-    p.kind === 'module' && p.moduleId === 'playlists'
-      ? 3
-      : ({ practical: 4, revisions: 5, 'books-files': 6 }[p.trackId] ?? 2);
+  const tab = { orientation: 3, practical: 4, revisions: 5, 'books-files': 6 }[p.trackId] ?? 2;
   return tab + chapter / 100;
 }
 
@@ -308,13 +305,19 @@ export default function App() {
     );
   }, [page]);
 
+  const lastStrip = useRef<HTMLElement | null>(null);
   // Keep the current chapter in view inside the sideways chapter strip.
   useLayoutEffect(() => {
     const active = document.querySelector<HTMLElement>('.module-strip .chip.active');
     const strip = active?.parentElement;
     if (active && strip) {
-      strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+      strip.scrollTo({
+        left: active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2,
+        // Same strip: travel with the highlight. A strip that just appeared starts in place.
+        behavior: lastStrip.current === strip ? 'smooth' : 'instant',
+      });
     }
+    lastStrip.current = strip ?? null;
   }, [page]);
 
   useEffect(() => {
@@ -415,7 +418,7 @@ export default function App() {
   const effectiveViewMode: 'list' | 'cards' = isMobile ? 'list' : viewMode;
 
   const isPlaylistsActive =
-    page.kind === 'module' && page.trackId === 'orientation' && page.moduleId === 'playlists';
+    (page.kind === 'track' || page.kind === 'module') && page.trackId === 'orientation';
   const isPracticalActive =
     (page.kind === 'track' || page.kind === 'module') && page.trackId === 'practical';
   const isRevisionsActive =

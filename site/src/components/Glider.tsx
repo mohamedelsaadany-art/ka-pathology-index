@@ -10,11 +10,14 @@ const lastBox: Record<string, Box> = {};
  */
 export const Glider: React.FC<{ menu: string }> = ({ menu }) => {
   const ref = useRef<HTMLSpanElement>(null);
+  const started = useRef(false);
 
   useLayoutEffect(() => {
     const el = ref.current;
     const item = el?.parentElement;
-    if (!el || !item || !item.offsetWidth) return;
+    // React's development mode runs effects twice; a second start would cancel the glide.
+    if (!el || !item || !item.offsetWidth || started.current) return;
+    started.current = true;
     const to: Box = {
       left: item.offsetLeft,
       top: item.offsetTop,

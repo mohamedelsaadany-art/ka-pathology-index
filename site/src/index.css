@@ -349,7 +349,8 @@ kbd {
 .filter-tabs button,
 .view-toggle button {
   position: relative;
-  transition: color 0.3s;
+  /* Swaps as the highlight passes, so a name is never the same colour as what is behind it */
+  transition: color 0.07s 0.1s;
 }
 .module-strip .chip {
   background: none;
@@ -450,11 +451,11 @@ kbd {
 /* The old page leaves before the next arrives, so they never show through each other */
 ::view-transition-old(root),
 ::view-transition-old(page-head) {
-  animation: leave 0.14s cubic-bezier(0.4, 0, 1, 1) both;
+  animation: leave 0.12s cubic-bezier(0.4, 0, 1, 1) both;
 }
 ::view-transition-new(root),
 ::view-transition-new(page-head) {
-  animation: arrive 0.36s 0.11s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: arrive 0.36s 0.13s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 [data-morph="forward"] {
   --travel: 56px;
@@ -491,6 +492,16 @@ kbd {
 }
 
 /* ---------- Top bar ---------- */
+.topbar,
+.page-head-top,
+.chip-row,
+.toolbar,
+.acc-head,
+.track-grid,
+.core-grid {
+  -webkit-user-select: none;
+  user-select: none;
+}
 .topbar {
   position: sticky;
   top: 0;
@@ -1252,6 +1263,9 @@ kbd {
   border-radius: 10px;
   background: var(--tone-soft);
   color: var(--tone);
+}
+.thumb:has(img) {
+  background: var(--border);
 }
 .thumb img {
   width: 100%;
