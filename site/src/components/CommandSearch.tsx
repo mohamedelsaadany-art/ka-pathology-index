@@ -1,9 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ExternalLink, Search, X } from 'lucide-react';
+import { ArrowUpRight, Search, X } from 'lucide-react';
 import type { ResourceItem, ResourceType } from '../types';
-import { TYPE_LABELS, badgeClass, hasArabic, sourceNameForChannel } from '../utils';
+import { TYPE_LABELS, hasArabic, sourceNameForChannel } from '../utils';
+import { TypeTile } from './ResourceList';
+
+/** Where the panel opens: over an in-page search box, or (null) under the top bar. */
+export type SearchAnchor = { top: number; left: number; width: number } | null;
 
 interface CommandSearchProps {
+  anchor: SearchAnchor;
   open: boolean;
   onClose: () => void;
   items: ResourceItem[];
@@ -20,6 +25,7 @@ const SEARCH_FILTERS: { id: string; label: string; types?: ResourceType[] }[] = 
 ];
 
 export const CommandSearch: React.FC<CommandSearchProps> = ({
+  anchor,
   open,
   onClose,
   items,
@@ -31,15 +37,8 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
 
   useEffect(() => {
     if (open) {
-      const prevBodyOverflow = document.body.style.overflow;
-      const prevHtmlOverflow = document.documentElement.style.overflow;
-      document.body.style.overflow = 'hidden';
-      document.documentElement.style.overflow = 'hidden';
-      setTimeout(() => inputRef.current?.focus(), 20);
-      return () => {
-        document.body.style.overflow = prevBodyOverflow;
-        document.documentElement.style.overflow = prevHtmlOverflow;
-      };
+      const t = setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 20);
+      return () => clearTimeout(t);
     } else {
       setQuery('');
       setTypeFilter('all');
@@ -81,7 +80,7 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
         .filter((it) => !priorityIds.has(it.id) && !keyItems.includes(it))
         .slice(0, Math.max(0, 12 - pinned.length - keyItems.length));
       return {
-        curated: [...pinned, ...keyItems, ...fallback].slice(0, 12),
+        curated: [...pinned, ...keyItems, ...fallback].slice(0, 5),
         playlistVids: [] as {
           parent: ResourceItem;
           title: string;
@@ -121,10 +120,13 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
       index: number;
     }[] = [];
     if (includePlVids) {
+      // One lecture is often in several playlists: list it once, from the newest.
+      const listed = new Set<string>();
       for (const it of items) {
         if (it.playlist_videos && it.playlist_videos.length > 0) {
           for (const v of it.playlist_videos) {
-            if (v.title.toLowerCase().includes(q)) {
+            if (v.title.toLowerCase().includes(q) && !listed.has(v.video_id)) {
+              listed.add(v.video_id);
               playlistVids.push({
                 parent: it,
                 title: v.title,
@@ -148,16 +150,16 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
   const totalHits = results.curated.length + results.playlistVids.length;
 
   return (
-    <div
-      className="modal-backdrop"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Search module and lecture index"
-    >
-      <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-input-row">
-          <Search size={18} color="var(--text-muted)" />
+    <>
+      <div className="search-dismiss" onClick={onClose} />
+      <div
+        className={`search-panel ${anchor ? 'in-place' : ''}`}
+        style={anchor ?? undefined}
+        role="dialog"
+        aria-label="Search module and lecture index"
+      >
+        <div className="search-input-row">
+          <Search size={19} />
           <input
             ref={inputRef}
             value={query}
@@ -169,28 +171,29 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
             className="icon-btn"
             onClick={onClose}
             aria-label="Close search"
-            style={{ width: 32, height: 32 }}
           >
             <X size={16} />
           </button>
         </div>
-        <div className="modal-filter-row" role="tablist" aria-label="Filter search results">
-          {SEARCH_FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              role="tab"
-              aria-selected={typeFilter === f.id}
-              className={`filter-chip modal-filter-chip ${typeFilter === f.id ? 'active' : ''}`}
-              onClick={() => setTypeFilter(f.id)}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-        <div className="modal-results">
+        {query.trim() && (
+          <div className="search-filter-row" role="tablist" aria-label="Filter search results">
+            {SEARCH_FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                role="tab"
+                aria-selected={typeFilter === f.id}
+                className={`chip ${typeFilter === f.id ? 'active' : ''}`}
+                onClick={() => setTypeFilter(f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="search-results">
           {totalHits === 0 ? (
-            <div className="empty-state" style={{ border: 'none', padding: '28px 16px' }}>
+            <div className="empty-state">
               No matches found for &ldquo;{query}&rdquo;. Try a topic (e.g., Respiratory, GIT, CVS, Inflammation), file name, or post ID.
             </div>
           ) : null}
@@ -198,7 +201,7 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
           {results.curated.length > 0 && (
             <>
               <div className="search-group-label">
-                {query ? `Lecture & Module Results (${results.curated.length})` : 'Quick Access Lectures & Books'}
+                {query ? `Lectures and files (${results.curated.length})` : 'Popular'}
               </div>
               {results.curated.map((it) => (
                 <a
@@ -215,29 +218,24 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
                     }
                   }}
                 >
-                  <div style={{ minWidth: 0, flex: 1 }}>
+                  <TypeTile type={it.type} size={15} />
+                  <div className="search-hit-body">
                     <div className="search-hit-title" dir={hasArabic(it.title) ? 'auto' : 'ltr'}>
                       {it.title}
                     </div>
                     <div className="search-hit-sub">
-                      <span className={badgeClass(it.type)}>
-                        {TYPE_LABELS[it.type]}
-                      </span>
+                      <span>{TYPE_LABELS[it.type]}</span>
                       {it.duration ? (
-                        <span className="search-meta-tok">{it.duration}</span>
+                        <span>{it.duration}</span>
                       ) : it.file_size ? (
-                        <span className="search-meta-tok">{it.file_size}</span>
+                        <span>{it.file_size}</span>
                       ) : null}
-                      <span className="search-meta-tok search-meta-src">
+                      <span>
                         {sourceNameForChannel(it.source_channel)}
                       </span>
                     </div>
                   </div>
-                  <ExternalLink
-                    size={14}
-                    color="var(--text-muted)"
-                    style={{ flexShrink: 0, marginTop: 4 }}
-                  />
+                  <ArrowUpRight size={16} className="search-hit-arrow" />
                 </a>
               ))}
             </>
@@ -246,7 +244,7 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
           {results.playlistVids.length > 0 && (
             <>
               <div className="search-group-label">
-                Inside YouTube Playlists ({results.playlistVids.length})
+                Inside playlists ({results.playlistVids.length})
               </div>
               {results.playlistVids.map((pv, i) => (
                 <a
@@ -256,26 +254,23 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
                   rel="noopener noreferrer"
                   className="search-hit"
                 >
-                  <div style={{ minWidth: 0, flex: 1 }}>
+                  <TypeTile type="youtube" size={15} />
+                  <div className="search-hit-body">
                     <div className="search-hit-title" dir={hasArabic(pv.title) ? 'auto' : 'ltr'}>
                       #{pv.index} · {pv.title}
                     </div>
                     <div className="search-hit-sub">
-                      From playlist: {pv.parent.title}
-                      {pv.duration ? ` · ${pv.duration}` : ''}
+                      <span>From playlist: {pv.parent.title}</span>
+                      {pv.duration && <span>{pv.duration}</span>}
                     </div>
                   </div>
-                  <ExternalLink
-                    size={14}
-                    color="var(--text-muted)"
-                    style={{ flexShrink: 0, marginTop: 4 }}
-                  />
+                  <ArrowUpRight size={16} className="search-hit-arrow" />
                 </a>
               ))}
             </>
           )}
         </div>
       </div>
-    </div>
+    </>
   );
 };

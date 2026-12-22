@@ -1,19 +1,17 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  ArrowUpRight,
   BookOpen,
   Calendar,
   Check,
-  ChevronRight,
   Compass,
-  ExternalLink,
   FileText,
   Flame,
   Headphones,
-  Home,
   LayoutGrid,
   Link2,
   List,
@@ -23,12 +21,11 @@ import {
   Play,
   Search,
   Send,
-  Sparkles,
   Stethoscope,
   Sun,
 } from 'lucide-react';
-import catalogRaw from './data/catalog.json';
-import type { CatalogData, ResourceItem, SourceLink } from './types';
+import { catalog, channelPlaylists } from './data';
+import type { ResourceItem, SourceLink } from './types';
 import {
   FILTER_GROUPS,
   formatShortDate,
@@ -36,22 +33,44 @@ import {
   saveTheme,
   useIsMobile,
 } from './utils';
+import { morph, wave } from './morph';
+import { Glider } from './components/Glider';
+import { PhoneHome } from './components/PhoneHome';
+import { PlaylistsPage } from './components/PlaylistsPage';
 import { ResourceList } from './components/ResourceList';
-import { CommandSearch } from './components/CommandSearch';
+import { CommandSearch, type SearchAnchor } from './components/CommandSearch';
 import { SectionAccordion } from './components/SectionAccordion';
-
-const catalog = catalogRaw as CatalogData;
+import { Staff } from './components/Staff';
+import { TissueField } from './components/TissueField';
 
 type PageMode =
   | { kind: 'home' }
   | { kind: 'modules' }
+  | { kind: 'playlists' }
   | { kind: 'track'; trackId: string }
   | { kind: 'module'; trackId: string; moduleId: string };
+
+/** Left-to-right place of a page in the menus, so content travels the way the highlight does. */
+function pagePlace(p: PageMode): number {
+  if (p.kind === 'home') return 0;
+  if (p.kind === 'modules') return 1;
+  if (p.kind === 'playlists') return 3;
+  const track = catalog.tracks.find((t) => t.id === p.trackId);
+  const chapter =
+    p.kind === 'module' ? 1 + (track?.modules.findIndex((m) => m.id === p.moduleId) ?? 0) : 0;
+  const tab = { practical: 4, revisions: 5, 'books-files': 6 }[p.trackId] ?? 2;
+  return tab + chapter / 100;
+}
+
+/** How a page was left: restored when the student comes back to it. */
+type PageView = { scroll: number; filterGroup: string; localSearch: string };
 
 function parseHash(hashStr: string): PageMode {
   const clean = hashStr.replace(/^#\/?/, '').trim();
   if (!clean || clean === 'home') return { kind: 'home' };
   if (clean === 'modules' || clean === 'courses') return { kind: 'modules' };
+  // The second address is where playlists used to live; shared links still use it.
+  if (clean === 'playlists' || clean === 'module/orientation/playlists') return { kind: 'playlists' };
   const parts = clean.split('/');
   if (parts[0] === 'track' && parts[1]) {
     if (catalog.tracks.some((t) => t.id === parts[1])) {
@@ -73,6 +92,8 @@ function toHash(p: PageMode): string {
       return '#home';
     case 'modules':
       return '#modules';
+    case 'playlists':
+      return '#playlists';
     case 'track':
       return `#track/${p.trackId}`;
     case 'module':
@@ -128,24 +149,13 @@ function shortSourceLabel(s: SourceLink): string {
   }
 }
 
-function trackCtaLabel(trackId: string, modCount: number): string {
-  switch (trackId) {
-    case 'orientation':
-      return 'Open Playlists & Guides';
-    case 'general-pathology':
-      return `Open ${modCount} Chapters`;
-    case 'systemic-pathology':
-      return `Open ${modCount} Systems`;
-    case 'practical':
-      return 'View Slides & Jars';
-    case 'revisions':
-      return 'Open Revisions';
-    case 'books-files':
-      return 'Browse Books & PDFs';
-    default:
-      return 'Browse Resources';
-  }
-}
+/** The two year-long curricula get large cards on Home; the rest are compact. */
+const CORE_TRACKS = ['general-pathology', 'systemic-pathology'];
+
+/** Pink and purple alternate through the curriculum; these tracks take the pink part. */
+const PINK_TRACKS = ['systemic-pathology', 'practical', 'books-files'];
+const partFor = (trackId?: string) =>
+  trackId && PINK_TRACKS.includes(trackId) ? 'part-pink' : '';
 
 const QUICK_TOPICS: { label: string; trackId: string; moduleId: string }[] = [
   { label: 'Respiratory', trackId: 'systemic-pathology', moduleId: 'respiratory' },
@@ -169,9 +179,10 @@ export default function App() {
   );
   const [theme, setTheme] = useState<'light' | 'dark'>(loadTheme);
   const [filterGroup, setFilterGroup] = useState<string>('all');
-  const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
+  const [viewMode, setViewMode] = useState<'list' | 'cards'>('list');
   const [localSearch, setLocalSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchAnchor, setSearchAnchor] = useState<SearchAnchor>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
@@ -183,6 +194,15 @@ export default function App() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  /** Opens search over the clicked in-page box, or under the top bar when none is given. */
+  const openSearch = (box?: HTMLElement) => {
+    const rect = box?.getBoundingClientRect();
+    setSearchAnchor(
+      rect ? { top: rect.top + window.scrollY, left: rect.left, width: rect.width } : null
+    );
+    setSearchOpen(true);
+  };
 
   const handleCopyLink = () => {
     const url = typeof window !== 'undefined' ? window.location.href : '';
@@ -220,34 +240,115 @@ export default function App() {
     }
   };
 
-
-
-  useEffect(() => {
+  // Layout effect: the new colours must be in place when the wave takes its picture.
+  useLayoutEffect(() => {
     const root = document.documentElement;
     root.classList.add('theme-switching');
     root.setAttribute('data-theme', theme);
     saveTheme(theme);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'dark' ? '#140D1E' : '#FFFFFF');
     const raf = requestAnimationFrame(() => {
       requestAnimationFrame(() => root.classList.remove('theme-switching'));
     });
     return () => cancelAnimationFrame(raf);
   }, [theme]);
 
+  const pageRef = useRef(page);
+  pageRef.current = page;
+
+  const mainRef = useRef<HTMLElement>(null);
+  const shownPage = useRef(page);
+
+  // How each visited page was left, by its place in this tab's history.
+  const visits = useRef<PageView[]>([]);
+  const depth = useRef<number>(window.history.state?.depth ?? 0);
+  const viewRef = useRef({ filterGroup, localSearch });
+  viewRef.current = { filterGroup, localSearch };
+  const pendingScroll = useRef(0);
+
+  const rememberView = () => {
+    visits.current[depth.current] = { ...viewRef.current, scroll: window.scrollY };
+  };
+
+  const showPage = (next: PageMode, source?: HTMLElement | null, view?: PageView) => {
+    const prev = pageRef.current;
+    const sameTrack = 'trackId' in prev && 'trackId' in next && prev.trackId === next.trackId;
+    pendingScroll.current = view?.scroll ?? 0;
+    pageRef.current = next;
+    morph(
+      () => {
+        setPage(next);
+        setFilterGroup(view?.filterGroup ?? 'all');
+        setLocalSearch(view?.localSearch ?? '');
+      },
+      { source, sameTrack, direction: pagePlace(next) < pagePlace(prev) ? -1 : 1 }
+    );
+  };
+
+  // Before paint, so a page never flashes at the wrong position.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: pendingScroll.current, behavior: 'instant' });
+  }, [page]);
+
+  // Browsers without view transitions still get a soft arrival.
+  useLayoutEffect(() => {
+    const prev = shownPage.current;
+    shownPage.current = page;
+    if (toHash(prev) === toHash(page) || 'startViewTransition' in document) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const sameTrack = 'trackId' in prev && 'trackId' in page && prev.trackId === page.trackId;
+    const target = sameTrack
+      ? mainRef.current?.querySelector('.page-body')
+      : mainRef.current;
+    target?.animate(
+      [
+        { opacity: 0, transform: 'translateY(14px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+    );
+  }, [page]);
+
+  const lastStrip = useRef<HTMLElement | null>(null);
+  // Keep the current chapter in view inside the sideways chapter strip.
+  useLayoutEffect(() => {
+    const active = document.querySelector<HTMLElement>('.module-strip .chip.active');
+    const strip = active?.parentElement;
+    if (active && strip) {
+      strip.scrollTo({
+        left: active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2,
+        // Same strip: travel with the highlight. A strip that just appeared starts in place.
+        behavior: lastStrip.current === strip ? 'smooth' : 'instant',
+      });
+    }
+    lastStrip.current = strip ?? null;
+  }, [page]);
+
   useEffect(() => {
-    const onHash = () => {
-      setPage(parseHash(window.location.hash));
-      setFilterGroup('all');
-      setLocalSearch('');
-      window.scrollTo({ top: 0, behavior: 'auto' });
+    window.history.scrollRestoration = 'manual';
+    window.history.replaceState({ depth: depth.current }, '');
+    // Fires for back, forward, and links typed into the address bar.
+    const onPop = (e: PopStateEvent) => {
+      rememberView();
+      const known: number | undefined = e.state?.depth;
+      depth.current = known ?? depth.current + 1;
+      if (known === undefined) window.history.replaceState({ depth: depth.current }, '');
+      const next = parseHash(window.location.hash);
+      if (toHash(next) !== toHash(pageRef.current)) {
+        showPage(next, null, known === undefined ? undefined : visits.current[known]);
+      }
     };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
   }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setSearchAnchor(null);
         setSearchOpen(true);
       } else if (
         e.key === '/' &&
@@ -256,6 +357,7 @@ export default function App() {
         document.activeElement?.tagName !== 'SELECT'
       ) {
         e.preventDefault();
+        setSearchAnchor(null);
         setSearchOpen(true);
       }
     };
@@ -272,18 +374,28 @@ export default function App() {
         }
       }
     }
-    return out;
+    return [...channelPlaylists.map((p) => p.item), ...out];
   }, []);
 
-  const navigate = (next: PageMode) => {
-    setPage(next);
-    setFilterGroup('all');
-    setLocalSearch('');
+  /** `source` is the tapped card or topic, which grows into the new page's header. */
+  const navigate = (next: PageMode, source?: HTMLElement | null) => {
     const nextHash = toHash(next);
-    if (typeof window !== 'undefined' && window.location.hash !== nextHash) {
-      window.location.hash = nextHash;
+    if (nextHash === toHash(page)) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
     }
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    rememberView();
+    depth.current += 1;
+    visits.current.length = depth.current;
+    window.history.pushState({ depth: depth.current }, '', nextHash);
+    showPage(next, source);
+  };
+
+  /** Returns to where the student came from; a page opened from a shared link goes up a level. */
+  const goBack = () => {
+    if (depth.current > 0) window.history.back();
+    else if (page.kind === 'module') navigate({ kind: 'track', trackId: page.trackId });
+    else navigate({ kind: 'modules' });
   };
 
   const activeTrack =
@@ -309,788 +421,605 @@ export default function App() {
     return true;
   };
 
-  const effectiveViewMode: 'table' | 'cards' = isMobile ? 'cards' : viewMode;
+  const effectiveViewMode: 'list' | 'cards' = isMobile ? 'list' : viewMode;
 
-  const handleBack = () => {
-    if (page.kind === 'module') navigate({ kind: 'track', trackId: page.trackId });
-    else if (page.kind === 'track') navigate({ kind: 'modules' });
-    else navigate({ kind: 'home' });
-  };
-
-  const isPlaylistsActive =
-    page.kind === 'module' && page.trackId === 'orientation' && page.moduleId === 'playlists';
+  const isPlaylistsActive = page.kind === 'playlists';
   const isPracticalActive =
     (page.kind === 'track' || page.kind === 'module') && page.trackId === 'practical';
   const isRevisionsActive =
     (page.kind === 'track' || page.kind === 'module') && page.trackId === 'revisions';
   const isBooksActive =
     (page.kind === 'track' || page.kind === 'module') && page.trackId === 'books-files';
-  const isModulesActive = page.kind === 'modules';
-  const isBottomModulesActive =
+  const isPhoneModulesActive =
     page.kind === 'modules' ||
     ((page.kind === 'track' || page.kind === 'module') &&
-      !isPlaylistsActive &&
-      !isPracticalActive);
+      !isPracticalActive &&
+      !isRevisionsActive);
+  const isModulesActive = isPhoneModulesActive && !isBooksActive;
 
-  const mobileHeaderTitle =
-    page.kind === 'modules'
-      ? 'All Modules'
-      : page.kind === 'module' && activeModule
-        ? activeModule.short_title || activeModule.title
-        : page.kind === 'track' && activeTrack
-          ? activeTrack.short_title || activeTrack.title
-          : 'KA Pathology Index';
+  const latestItems = useMemo(
+    () =>
+      allItems
+        .filter((i) => i.date)
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .slice(0, 4),
+    [allItems]
+  );
+
+  // Track and module pages share one layout; only the sections they list differ.
+  const pageSections = !activeTrack
+    ? []
+    : (activeModule ? [activeModule] : activeTrack.modules).flatMap((mod) =>
+        mod.sections.map((sec) => ({
+          key: `${mod.id}-${sec.id}`,
+          anchorId: activeModule ? `sec-${sec.id}` : `sec-${mod.id}-${sec.id}`,
+          group: activeModule ? '' : mod.short_title || mod.title,
+          heading: sec.title,
+          items: sec.items,
+        }))
+      );
+  const visibleSections = pageSections
+    .map((s) => ({ ...s, items: s.items.filter(filterItem) }))
+    .filter((s) => s.items.length > 0);
+  const visibleGroups = [...new Set(visibleSections.map((v) => v.group))];
+  const availGroups = FILTER_GROUPS.filter(
+    (g) => g.id === 'all' || pageSections.some((s) => s.items.some((it) => g.types?.includes(it.type)))
+  );
+  const filtering = localSearch.trim() !== '' || filterGroup !== 'all';
+
+  const stats: [number, string][] = [
+    [catalog.stats.total_curated_items, 'Links'],
+    [catalog.stats.total_youtube_videos, 'Videos'],
+    [catalog.stats.total_playlists, 'Playlists'],
+    [catalog.stats.total_documents, 'Books & PDFs'],
+    [catalog.stats.total_practical_items, 'Practical'],
+    [catalog.stats.total_revisions, 'Revisions'],
+    [catalog.stats.total_boards, 'Whiteboards'],
+    [catalog.stats.total_voice_notes, 'Voice notes'],
+  ];
+
+  const navItems: { label: string; active: boolean; to: PageMode }[] = [
+    { label: 'Home', active: page.kind === 'home', to: { kind: 'home' } },
+    { label: 'Modules', active: isModulesActive, to: { kind: 'modules' } },
+    {
+      label: 'Playlists',
+      active: isPlaylistsActive,
+      to: { kind: 'playlists' },
+    },
+    { label: 'Practical', active: isPracticalActive, to: { kind: 'track', trackId: 'practical' } },
+    { label: 'Revisions', active: isRevisionsActive, to: { kind: 'track', trackId: 'revisions' } },
+    { label: 'Books', active: isBooksActive, to: { kind: 'track', trackId: 'books-files' } },
+  ];
+
+  const mobileTabs = [
+    { label: 'Home', active: page.kind === 'home', to: navItems[0].to },
+    { label: 'Modules', active: isPhoneModulesActive, to: navItems[1].to },
+    { label: 'Playlists', active: isPlaylistsActive, to: navItems[2].to },
+    { label: 'Practical', active: isPracticalActive, to: navItems[3].to },
+    { label: 'Revisions', active: isRevisionsActive, to: navItems[4].to },
+  ];
 
   return (
     <div>
-      {/* Clean Top Bar — No Side Panel, No Hamburger, No Progress Tracker */}
       <header className="topbar">
         <div className="topbar-inner">
-          {page.kind !== 'home' && (
-            <button
-              type="button"
-              className="icon-btn back-btn-always"
-              onClick={handleBack}
-              aria-label="Go back"
-            >
-              <ArrowLeft size={18} />
-            </button>
-          )}
-
           <button type="button" className="brand" onClick={() => navigate({ kind: 'home' })}>
             <span className="brand-mark" aria-hidden="true">
               <Microscope size={18} />
             </span>
-            <span className="brand-text">
-              <span className="brand-title">
-                {isMobile && page.kind !== 'home' ? mobileHeaderTitle : 'KA Pathology Index'}
-              </span>
-              <span className="brand-sub">Dr. Eman Khaled</span>
+            <span className="brand-title">
+              Dr. Eman Khaled
+              <span className="brand-sub">Pathology Index</span>
             </span>
           </button>
 
           <nav className="top-nav" aria-label="Primary">
-            <button
-              type="button"
-              className={`nav-pill ${page.kind === 'home' ? 'active' : ''}`}
-              onClick={() => navigate({ kind: 'home' })}
-            >
-              <Home size={15} /> Home
-            </button>
-            <button
-              type="button"
-              className={`nav-pill ${isModulesActive ? 'active' : ''}`}
-              onClick={() => navigate({ kind: 'modules' })}
-            >
-              <BookOpen size={15} /> Modules
-            </button>
-            <button
-              type="button"
-              className={`nav-pill ${isPlaylistsActive ? 'active' : ''}`}
-              onClick={() =>
-                navigate({ kind: 'module', trackId: 'orientation', moduleId: 'playlists' })
-              }
-            >
-              <ListVideo size={15} /> Playlists
-            </button>
-            <button
-              type="button"
-              className={`nav-pill ${isPracticalActive ? 'active' : ''}`}
-              onClick={() => navigate({ kind: 'track', trackId: 'practical' })}
-            >
-              <Microscope size={15} /> Practical
-            </button>
-            <button
-              type="button"
-              className={`nav-pill ${isRevisionsActive ? 'active' : ''}`}
-              onClick={() => navigate({ kind: 'track', trackId: 'revisions' })}
-            >
-              <Flame size={15} /> Revisions
-            </button>
-            <button
-              type="button"
-              className={`nav-pill ${isBooksActive ? 'active' : ''}`}
-              onClick={() => navigate({ kind: 'track', trackId: 'books-files' })}
-            >
-              <FileText size={15} /> Books
-            </button>
+            {navItems.map((n) => (
+              <button
+                key={n.label}
+                type="button"
+                className={`nav-link ${n.active ? 'active' : ''}`}
+                aria-current={n.active ? 'page' : undefined}
+                onClick={() => navigate(n.to)}
+              >
+                {n.active && <Glider menu="nav" />}
+                {n.label}
+              </button>
+            ))}
           </nav>
-
-          <div className="topbar-spacer" />
 
           <button
             type="button"
             className="search-trigger"
-            onClick={() => setSearchOpen(true)}
+            onClick={() => (searchOpen ? setSearchOpen(false) : openSearch())}
             aria-label="Open command search"
           >
-            <Search size={15} />
-            <span>Search index...</span>
-            <span className="search-kbd">Ctrl K</span>
-          </button>
-
-          <button
-            type="button"
-            className="icon-btn mobile-search-btn"
-            onClick={() => setSearchOpen(true)}
-            aria-label="Search module and lecture index"
-          >
-            <Search size={17} />
+            <Search size={16} />
+            <span>Search</span>
+            <kbd>Ctrl K</kbd>
           </button>
 
           <button
             type="button"
             className="icon-btn"
-            onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+            onClick={(e) =>
+              wave(() => setTheme((t) => (t === 'light' ? 'dark' : 'light')), e.currentTarget)
+            }
             aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
             title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
           >
-            {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
+            {theme === 'light' ? (
+              <Moon key="moon" size={18} className="theme-icon" />
+            ) : (
+              <Sun key="sun" size={18} className="theme-icon" />
+            )}
           </button>
         </div>
 
-        {/* Sticky Top Mobile Navigation Pill Bar (replaces fixed bottom bar) */}
-        <nav className="mobile-top-tabs" aria-label="Mobile navigation">
-          <button
-            type="button"
-            className={`mobile-top-tab ${page.kind === 'home' && !searchOpen ? 'active' : ''}`}
-            onClick={() => navigate({ kind: 'home' })}
-          >
-            <Home size={13} />
-            <span>Home</span>
-          </button>
-          <button
-            type="button"
-            className={`mobile-top-tab ${isBottomModulesActive && !searchOpen ? 'active' : ''}`}
-            onClick={() => navigate({ kind: 'modules' })}
-          >
-            <BookOpen size={13} />
-            <span>Modules</span>
-          </button>
-          <button
-            type="button"
-            className={`mobile-top-tab ${isPlaylistsActive && !searchOpen ? 'active' : ''}`}
-            onClick={() =>
-              navigate({ kind: 'module', trackId: 'orientation', moduleId: 'playlists' })
-            }
-          >
-            <ListVideo size={13} />
-            <span>Playlists</span>
-          </button>
-          <button
-            type="button"
-            className={`mobile-top-tab ${isPracticalActive && !searchOpen ? 'active' : ''}`}
-            onClick={() => navigate({ kind: 'track', trackId: 'practical' })}
-          >
-            <Microscope size={13} />
-            <span>Practical</span>
-          </button>
-          <button
-            type="button"
-            className={`mobile-top-tab ${searchOpen ? 'active' : ''}`}
-            onClick={() => setSearchOpen(true)}
-          >
-            <Search size={13} />
-            <span>Search</span>
-          </button>
+        <nav className="mobile-tabs" aria-label="Mobile navigation">
+          {mobileTabs.map((t) => (
+            <button
+              key={t.label}
+              type="button"
+              className={`mobile-tab ${t.active ? 'active' : ''}`}
+              aria-current={t.active ? 'page' : undefined}
+              onClick={() => navigate(t.to)}
+            >
+              {t.active && <Glider menu="tabs" />}
+              {t.label}
+            </button>
+          ))}
         </nav>
       </header>
 
-      {/* Single-Column Centered Content Shell (No Side Panel!) */}
-      <main className="main-container">
-        {page.kind === 'home' && (
-          <>
-            <section className="hero">
-              <div className="hero-eyebrow">
-                <Sparkles size={13} />
-                Kasr Al-Ainy · 2nd &amp; 3rd Year · Symphony of Pink &amp; Purple
-              </div>
-              <h1 className="hero-title">{catalog.title}</h1>
-              <p className="hero-lead">{catalog.subtitle}</p>
-
-              <button
-                type="button"
-                className="hero-search-bar"
-                onClick={() => setSearchOpen(true)}
-                aria-label="Search lectures, playlists, PDFs, or topics"
-              >
-                <Search size={17} color="var(--accent)" />
-                <span>Search lectures, PDFs, topics…</span>
-              </button>
-
-              {/* Official Sources — Clear Branded Action Buttons */}
-              <div className="sources-heading">Official Lecture Sources</div>
-              <div className="source-buttons-grid">
-                {catalog.sources.map((s) => (
+      <main ref={mainRef}>
+        {page.kind === 'home' && isMobile && (
+          <PhoneHome
+            tracks={catalog.tracks}
+            topics={QUICK_TOPICS}
+            playlistCount={channelPlaylists.length}
+            onPlaylists={(source) => navigate({ kind: 'playlists' }, source)}
+            onSearch={() => openSearch()}
+            onOpen={(trackId, moduleId, source) =>
+              navigate(
+                moduleId ? { kind: 'module', trackId, moduleId } : { kind: 'track', trackId },
+                source
+              )
+            }
+          />
+        )}
+        {page.kind === 'home' && !isMobile && (
+          <section className="hero">
+            <Staff />
+            <div className="wrap hero-inner">
+              <div className="hero-copy">
+                <h1 className="hero-title">{catalog.title}</h1>
+                <p className="hero-theme">
+                  Symphony of <span className="ink-pink">Pink</span> and{' '}
+                  <span className="ink-purple">Purple</span>
+                </p>
+                <p className="hero-lead">{catalog.subtitle}</p>
+                <button
+                  type="button"
+                  className="hero-search"
+                  onClick={(e) => openSearch(e.currentTarget)}
+                  aria-label="Search lectures, playlists, PDFs, or topics"
+                >
+                  <Search size={19} />
+                  <span>Search lectures, PDFs, topics…</span>
+                  <kbd>/</kbd>
+                </button>
+                <div className="hero-actions">
                   <a
-                    key={s.url}
-                    href={s.url}
+                    className="btn btn-primary"
+                    href={catalog.sources[0].url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`source-btn source-${s.platform}`}
                   >
-                    <span className="source-btn-icon" aria-hidden="true">
-                      {renderSourceIcon(s.platform)}
-                    </span>
-                    <span className="source-btn-body">
-                      <span className="source-btn-title">
-                        <span className="source-title-full">{s.label}</span>
-                        <span className="source-title-short">{shortSourceLabel(s)}</span>
-                      </span>
-                      <span className="source-btn-cta">
-                        <span className="source-cta-full">{s.cta}</span>
-                        {s.platform === 'youtube' && (
-                          <span className="source-cta-short">Watch</span>
-                        )}{' '}
-                        <ExternalLink size={12} />
-                      </span>
-                    </span>
+                    <Play size={15} fill="currentColor" /> Watch on YouTube
                   </a>
-                ))}
-              </div>
-
-              <div className="stats-strip">
-                <div className="stat-card">
-                  <div className="stat-value">{catalog.stats.total_curated_items}</div>
-                  <div className="stat-label">
-                    <span className="hide-mobile">Module Links</span>
-                    <span className="show-mobile">Links</span>
-                  </div>
-                </div>
-                <div className="stat-card">
-                  <div className="stat-value">{catalog.stats.total_youtube_videos}</div>
-                  <div className="stat-label">
-                    <span className="hide-mobile">YouTube Lectures</span>
-                    <span className="show-mobile">Videos</span>
-                  </div>
-                </div>
-                <div className="stat-card">
-                  <div className="stat-value">{catalog.stats.total_playlists}</div>
-                  <div className="stat-label">
-                    <span className="hide-mobile">Playlists ({catalog.stats.total_playlist_entries} vids)</span>
-                    <span className="show-mobile">Playlists</span>
-                  </div>
-                </div>
-                <div className="stat-card">
-                  <div className="stat-value">{catalog.stats.total_documents}</div>
-                  <div className="stat-label">
-                    <span className="hide-mobile">Books &amp; PDFs</span>
-                    <span className="show-mobile">PDFs</span>
-                  </div>
-                </div>
-                <div className="stat-card">
-                  <div className="stat-value">{catalog.stats.total_practical_items}</div>
-                  <div className="stat-label">Practical Items</div>
-                </div>
-                <div className="stat-card">
-                  <div className="stat-value">{catalog.stats.total_revisions}</div>
-                  <div className="stat-label">Revisions</div>
-                </div>
-                <div className="stat-card">
-                  <div className="stat-value">{catalog.stats.total_boards}</div>
-                  <div className="stat-label">Whiteboards</div>
-                </div>
-                <div className="stat-card">
-                  <div className="stat-value">{catalog.stats.total_voice_notes}</div>
-                  <div className="stat-label">Voice Notes</div>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => navigate({ kind: 'modules' })}
+                  >
+                    All modules <ArrowRight size={15} />
+                  </button>
                 </div>
               </div>
-            </section>
-
-            {/* Compact Track CTA Grid */}
-            <div className="section-header">
-              <div>
-                <h2 className="section-title">Browse by Track</h2>
-                <p className="section-sub">Pick a section to jump straight to its lectures, files, and links.</p>
-              </div>
+              <TissueField />
             </div>
-
-            <div className="home-tracks-grid">
-              {catalog.tracks.map((tr) => (
-                <button
-                  key={tr.id}
-                  type="button"
-                  className="track-card"
-                  onClick={() => navigate({ kind: 'track', trackId: tr.id })}
-                >
-                  <div className="track-card-top">
-                    <span className="track-icon-box">{renderTrackIcon(tr.icon)}</span>
-                    <span className="track-count-badge">
-                      {tr.item_count}
-                      <span className="hide-mobile"> links</span>
-                    </span>
-                  </div>
-                  <div className="track-card-copy">
-                    <h3 className="track-card-title">{tr.short_title}</h3>
-                    <p className="track-card-desc">{tr.description}</p>
-                  </div>
-                  <span className="track-count-badge track-count-mobile-only">{tr.item_count}</span>
-                  <ChevronRight size={15} className="track-row-chevron" aria-hidden="true" />
-                  <span className="track-cta-pill">
-                    {trackCtaLabel(tr.id, tr.modules.length)} <ArrowRight size={13} />
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            {/* Compact Quick-Jump Buttons (No giant list!) */}
-            <div className="section-header" style={{ marginTop: 6 }}>
-              <div>
-                <h2 className="section-title">Quick-Jump Topics</h2>
-                <p className="section-sub">Direct buttons to every major exam chapter and organ system.</p>
-              </div>
-            </div>
-
-            <div className="quick-jump-grid">
-              {QUICK_TOPICS.map((qt) => (
-                <button
-                  key={`${qt.trackId}-${qt.moduleId}`}
-                  type="button"
-                  className="quick-jump-btn"
-                  onClick={() =>
-                    navigate({ kind: 'module', trackId: qt.trackId, moduleId: qt.moduleId })
-                  }
-                >
-                  <span>{qt.label}</span>
-                  <ArrowRight size={14} />
-                </button>
-              ))}
-            </div>
-
-            <div className="section-cta-center">
-              <button
-                type="button"
-                className="big-cta-btn"
-                onClick={() => navigate({ kind: 'modules' })}
-              >
-                <BookOpen size={16} /> View All Modules &amp; Lectures <ArrowRight size={16} />
-              </button>
-            </div>
-
-            {/* Compact Latest Additions (Top 6 only) */}
-            <div className="section-header" style={{ marginTop: 18 }}>
-              <div>
-                <h2 className="section-title">Latest Lecture Additions</h2>
-                <p className="section-sub">Most recently published lectures, revisions, and PDFs.</p>
-              </div>
-            </div>
-            <ResourceList
-              items={[...allItems]
-                .filter((i) => i.date)
-                .sort((a, b) => b.date.localeCompare(a.date))
-                .slice(0, 3)}
-              viewMode={effectiveViewMode}
-            />
-
-            <div className="section-cta-center" style={{ marginTop: 16 }}>
-              <button
-                type="button"
-                className="big-cta-btn secondary"
-                onClick={() => setSearchOpen(true)}
-              >
-                <Search size={16} /> Search All {allItems.length} Module Resources
-              </button>
-            </div>
-          </>
+          </section>
         )}
 
-        {/* Dedicated Full Modules & Lectures Page (replaces side panel!) */}
-        {page.kind === 'modules' && (
-          <>
-            <div className="module-banner modules-page-banner">
-              <div className="module-breadcrumb">
-                <button type="button" onClick={() => navigate({ kind: 'home' })}>
-                  Home
-                </button>
-                <span>/</span>
-                <span>Modules</span>
-              </div>
-              <h1 className="module-title">All Modules &amp; Lectures</h1>
-              <p className="module-desc">
-                Choose any module section or tap a topic button below to open all paired lectures, playlists, books, whiteboards, and Telegram posts.
-              </p>
-            </div>
-
-            <div className="courses-page-grid">
-              {catalog.tracks.map((tr) => (
-                <section key={tr.id} className="courses-track-card">
-                  <div className="courses-track-head">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                      <span className="track-icon-box">{renderTrackIcon(tr.icon)}</span>
-                      <div style={{ minWidth: 0 }}>
-                        <h2 className="courses-track-title">
-                          <span className="hide-mobile">{tr.title}</span>
-                          <span className="show-mobile">{tr.short_title}</span>
-                        </h2>
-                        <p className="courses-track-sub">{tr.description}</p>
-                      </div>
+        <div className={`wrap ${partFor(activeTrack?.id)}`}>
+          {page.kind === 'home' && (
+            <>
+              {!isMobile && (
+                <dl className="stats">
+                  {stats.map(([value, label]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
                     </div>
+                  ))}
+                </dl>
+              )}
+
+              <section className="block block-sources">
+                <h2 className="block-title">Official sources</h2>
+                <div className="source-grid">
+                  {catalog.sources.map((s) => (
+                    <a
+                      key={s.url}
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`source source-${s.platform}`}
+                    >
+                      <span className="source-icon" aria-hidden="true">
+                        {renderSourceIcon(s.platform)}
+                      </span>
+                      <span className="source-copy">
+                        <span className="source-title">
+                          {isMobile ? shortSourceLabel(s) : s.label}
+                        </span>
+                        <span className="source-cta">{s.cta}</span>
+                      </span>
+                      <ArrowUpRight size={16} className="source-arrow" />
+                    </a>
+                  ))}
+                </div>
+              </section>
+
+              {!isMobile && (
+                <section className="block">
+                  <h2 className="block-title">Browse by track</h2>
+                  <div className="core-grid">
+                    {catalog.tracks
+                      .filter((tr) => CORE_TRACKS.includes(tr.id))
+                      .map((tr) => (
+                        <div key={tr.id} className={`core-card core-${tr.id}`}>
+                          <button
+                            type="button"
+                            className="core-head"
+                            onClick={(e) =>
+                              navigate({ kind: 'track', trackId: tr.id }, e.currentTarget.parentElement)
+                            }
+                          >
+                            <span className="core-title">
+                              {tr.short_title}
+                              <span className="core-count">
+                                {tr.item_count} <ArrowRight size={20} />
+                              </span>
+                            </span>
+                            <span className="core-desc">{tr.description}</span>
+                          </button>
+                          <div className="core-topics">
+                            {QUICK_TOPICS.filter((qt) => qt.trackId === tr.id).map((qt) => (
+                              <button
+                                key={qt.moduleId}
+                                type="button"
+                                onClick={(e) =>
+                                  navigate(
+                                    { kind: 'module', trackId: qt.trackId, moduleId: qt.moduleId },
+                                    e.currentTarget
+                                  )
+                                }
+                              >
+                                {qt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                  <div className="track-grid">
                     <button
                       type="button"
-                      className="action-btn"
-                      onClick={() => navigate({ kind: 'track', trackId: tr.id })}
+                      className="track-card"
+                      onClick={(e) => navigate({ kind: 'playlists' }, e.currentTarget)}
                     >
-                      <span className="hide-mobile">Open </span>All ({tr.item_count}) <ArrowRight size={13} />
+                      <span className="track-icon">
+                        <ListVideo size={20} />
+                      </span>
+                      <span className="track-title">Playlists</span>
+                      <span className="track-desc">
+                        Every playlist on Dr. Eman&rsquo;s YouTube channel, with all its lectures.
+                      </span>
+                      <span className="count">{channelPlaylists.length}</span>
                     </button>
-                  </div>
-                  <div className="courses-module-btns">
-                    {tr.modules.map((mod) => (
-                      <button
-                        key={mod.id}
-                        type="button"
-                        className="module-btn"
-                        onClick={() =>
-                          navigate({ kind: 'module', trackId: tr.id, moduleId: mod.id })
-                        }
-                      >
-                        <span className="module-btn-label">{mod.short_title || mod.title}</span>
-                        <span className="module-btn-count">{mod.item_count}</span>
-                      </button>
-                    ))}
+                    {catalog.tracks
+                      .filter((tr) => !CORE_TRACKS.includes(tr.id))
+                      .map((tr) => (
+                        <button
+                          key={tr.id}
+                          type="button"
+                          className={`track-card ${partFor(tr.id)}`}
+                          onClick={(e) => navigate({ kind: 'track', trackId: tr.id }, e.currentTarget)}
+                        >
+                          <span className="track-icon">{renderTrackIcon(tr.icon, 20)}</span>
+                          <span className="track-title">{tr.short_title}</span>
+                          <span className="track-desc">{tr.description}</span>
+                          <span className="count">{tr.item_count}</span>
+                        </button>
+                      ))}
                   </div>
                 </section>
-              ))}
-            </div>
-          </>
-        )}
+              )}
 
-        {page.kind === 'track' && activeTrack && (
-          <>
-            <div className="module-banner">
-              <div className="module-banner-top">
-                <div className="module-breadcrumb">
-                  <button type="button" onClick={() => navigate({ kind: 'home' })}>
-                    Home
+              <section className="block">
+                <div className="block-head">
+                  <h2 className="block-title">Latest additions</h2>
+                  <button type="button" className="text-btn" onClick={() => openSearch()}>
+                    Search all {allItems.length}
                   </button>
-                  <span>/</span>
-                  <button type="button" onClick={() => navigate({ kind: 'modules' })}>
-                    Modules
-                  </button>
-                  <span>/</span>
-                  <span>{activeTrack.short_title}</span>
                 </div>
-                <button
-                  type="button"
-                  className={`copy-link-btn ${copiedLink ? 'copied' : ''}`}
-                  onClick={handleCopyLink}
-                  aria-label="Copy link to this track"
-                >
-                  {copiedLink ? <Check size={13} /> : <Link2 size={13} />}
-                  <span>{copiedLink ? 'Copied' : 'Copy link'}</span>
-                </button>
-              </div>
-              <h1 className="module-title">{activeTrack.title}</h1>
-              <p className="module-desc">{activeTrack.description}</p>
-            </div>
+                <div className="panel">
+                  <ResourceList items={isMobile ? latestItems.slice(0, 3) : latestItems} viewMode="list" />
+                </div>
+              </section>
+            </>
+          )}
 
-            {activeTrack.modules.length > 1 && (
-              <div className="courses-module-btns track-submod-pills" style={{ marginBottom: 14 }}>
-                <button
-                  type="button"
-                  className="module-btn module-btn-all-mobile active"
-                  onClick={() => navigate({ kind: 'track', trackId: activeTrack.id })}
-                >
-                  <span className="module-btn-label">All</span>
-                  <span className="module-btn-count">{activeTrack.item_count}</span>
-                </button>
-                {activeTrack.modules.map((mod) => (
-                  <button
-                    key={mod.id}
-                    type="button"
-                    className="module-btn"
-                    onClick={() =>
-                      navigate({
-                        kind: 'module',
-                        trackId: activeTrack.id,
-                        moduleId: mod.id,
-                      })
-                    }
-                  >
-                    <span className="module-btn-label">{mod.short_title || mod.title}</span>
-                    <span className="module-btn-count">{mod.item_count}</span>
-                  </button>
+          {page.kind === 'playlists' && (
+            <PlaylistsPage
+              kind={filterGroup}
+              onKind={setFilterGroup}
+              query={localSearch}
+              onQuery={setLocalSearch}
+              viewMode={effectiveViewMode}
+              channelUrl={catalog.sources[0].url}
+            />
+          )}
+
+          {page.kind === 'modules' && (
+            <>
+              <div className="page-head">
+                <h1 className="page-title">All modules</h1>
+                <p className="page-desc">
+                  Pick a topic to open its lectures, playlists, books, whiteboards and Telegram posts.
+                </p>
+              </div>
+              <div className="directory">
+                {catalog.tracks.map((tr) => (
+                  <section key={tr.id} className={`directory-row ${partFor(tr.id)}`}>
+                    <button
+                      type="button"
+                      className="directory-head"
+                      onClick={(e) => navigate({ kind: 'track', trackId: tr.id }, e.currentTarget)}
+                    >
+                      <span className="track-icon">{renderTrackIcon(tr.icon, 20)}</span>
+                      <span className="directory-copy">
+                        <span className="directory-title">
+                          {tr.short_title}
+                          <span className="directory-all">
+                            All {tr.item_count} <ArrowRight size={15} />
+                          </span>
+                        </span>
+                        <span className="directory-desc">{tr.description}</span>
+                      </span>
+                    </button>
+                    <div className="chip-row">
+                      {tr.modules.length > 1 && tr.modules.map((mod) => (
+                        <button
+                          key={mod.id}
+                          type="button"
+                          className="chip"
+                          onClick={(e) =>
+                            navigate(
+                              { kind: 'module', trackId: tr.id, moduleId: mod.id },
+                              e.currentTarget
+                            )
+                          }
+                        >
+                          {mod.short_title || mod.title}
+                          <span className="chip-count">{mod.item_count}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
                 ))}
               </div>
-            )}
+            </>
+          )}
 
-            <div className="toolbar">
-              {(() => {
-                const trackAllItems = activeTrack.modules.flatMap((m) =>
-                  m.sections.flatMap((s) => s.items)
-                );
-                const availGroups = FILTER_GROUPS.filter(
-                  (g) =>
-                    g.id === 'all' ||
-                    trackAllItems.some((it) => g.types?.includes(it.type))
-                );
-                if (availGroups.length <= 2) return null;
-                return (
-                  <div className="chip-row">
-                    {availGroups.map((g) => (
-                      <button
-                        key={g.id}
-                        type="button"
-                        className={`filter-chip ${filterGroup === g.id ? 'active' : ''}`}
-                        onClick={() => setFilterGroup(g.id)}
-                      >
-                        {g.label}
-                      </button>
-                    ))}
-                  </div>
-                );
-              })()}
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                <div className="inline-search" style={{ minWidth: 180 }}>
-                  <Search size={14} />
-                  <input
-                    value={localSearch}
-                    onChange={(e) => setLocalSearch(e.target.value)}
-                    placeholder="Filter lectures & files..."
-                  />
-                </div>
-                {!isMobile && (
-                  <div className="view-toggle" role="group" aria-label="View mode">
+          {activeTrack && (page.kind === 'track' || activeModule) && (
+            <>
+              <div className="page-head">
+                <div className="page-head-top">
+                  <nav className="breadcrumb" aria-label="Breadcrumb">
                     <button
                       type="button"
-                      className={viewMode === 'table' ? 'active' : ''}
-                      onClick={() => setViewMode('table')}
+                      className="crumb-back"
+                      onClick={goBack}
+                      aria-label="Go back"
                     >
-                      <List size={14} /> Table
+                      <ArrowLeft size={17} />
                     </button>
-                    <button
-                      type="button"
-                      className={viewMode === 'cards' ? 'active' : ''}
-                      onClick={() => setViewMode('cards')}
-                    >
-                      <LayoutGrid size={14} /> Cards
+                    <button type="button" onClick={() => navigate({ kind: 'modules' })}>
+                      Modules
                     </button>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {(() => {
-              const visibleSections = activeTrack.modules.flatMap((mod) =>
-                mod.sections
-                  .map((sec) => {
-                    const filtered = sec.items.filter(filterItem);
-                    if (filtered.length === 0) return null;
-                    const modLabel = mod.short_title || mod.title;
-                    const secLow = sec.title.toLowerCase();
-                    const prefixNeeded =
-                      activeTrack.modules.length > 1 &&
-                      !secLow.includes(modLabel.toLowerCase()) &&
-                      !secLow.includes(modLabel.split(' ')[0].toLowerCase());
-                    const heading = prefixNeeded ? `${modLabel} — ${sec.title}` : sec.title;
-                    return {
-                      anchorId: `sec-${mod.id}-${sec.id}`,
-                      key: `${mod.id}-${sec.id}`,
-                      heading,
-                      shortLabel: sec.title,
-                      filtered,
-                    };
-                  })
-                  .filter(Boolean) as {
-                  anchorId: string;
-                  key: string;
-                  heading: string;
-                  shortLabel: string;
-                  filtered: ResourceItem[];
-                }[]
-              );
-              const searching = localSearch.trim() !== '' || filterGroup !== 'all';
-              return (
-                <>
-                  {visibleSections.map((vs) => (
-                    <SectionAccordion
-                      key={vs.key}
-                      id={vs.anchorId}
-                      title={vs.heading}
-                      items={vs.filtered}
-                      viewMode={effectiveViewMode}
-                      defaultOpen={visibleSections.length === 1}
-                      forceOpen={searching}
-                    />
-                  ))}
-                </>
-              );
-            })()}
-          </>
-        )}
-
-        {page.kind === 'module' && activeTrack && activeModule && (
-          <>
-            <div className="module-banner">
-              <div className="module-banner-top">
-                <div className="module-breadcrumb">
-                  <button type="button" onClick={() => navigate({ kind: 'home' })}>
-                    Home
-                  </button>
-                  <span>/</span>
-                  <button type="button" onClick={() => navigate({ kind: 'modules' })}>
-                    Modules
-                  </button>
-                  <span>/</span>
+                    {activeModule && (
+                      <>
+                        <span aria-hidden="true">/</span>
+                        <button
+                          type="button"
+                          onClick={() => navigate({ kind: 'track', trackId: activeTrack.id })}
+                        >
+                          {activeTrack.short_title}
+                        </button>
+                      </>
+                    )}
+                  </nav>
                   <button
                     type="button"
+                    className={`text-btn copy-link ${copiedLink ? 'copied' : ''}`}
+                    onClick={handleCopyLink}
+                    aria-label={copiedLink ? 'Link copied' : 'Copy link to this page'}
+                  >
+                    {copiedLink ? <Check size={15} /> : <Link2 size={15} />}
+                    <span>{copiedLink ? 'Copied' : 'Copy link'}</span>
+                  </button>
+                </div>
+                <h1 className="page-title">{(activeModule ?? activeTrack).title}</h1>
+                <p className="page-desc">{(activeModule ?? activeTrack).description}</p>
+              </div>
+
+              {activeTrack.modules.length > 1 && (
+                <nav className="chip-row module-strip" aria-label="Switch chapter">
+                  <button
+                    type="button"
+                    className={`chip ${activeModule ? '' : 'active'}`}
                     onClick={() => navigate({ kind: 'track', trackId: activeTrack.id })}
                   >
-                    {activeTrack.short_title}
+                    {!activeModule && <Glider menu="modules" />}
+                    All<span className="chip-count">{activeTrack.item_count}</span>
                   </button>
-                  <span>/</span>
-                  <span>{activeModule.short_title || activeModule.title}</span>
-                </div>
-                <button
-                  type="button"
-                  className={`copy-link-btn ${copiedLink ? 'copied' : ''}`}
-                  onClick={handleCopyLink}
-                  aria-label="Copy link to this module"
-                >
-                  {copiedLink ? <Check size={13} /> : <Link2 size={13} />}
-                  <span>{copiedLink ? 'Copied' : 'Copy link'}</span>
-                </button>
-              </div>
-              <h1 className="module-title">{activeModule.title}</h1>
-              <p className="module-desc">{activeModule.description}</p>
-            </div>
-
-            {activeTrack.modules.length > 1 && (
-              <div className="module-pill-strip" aria-label="Switch chapter">
-                <button
-                  type="button"
-                  className="filter-chip"
-                  onClick={() => navigate({ kind: 'track', trackId: activeTrack.id })}
-                >
-                  All {activeTrack.short_title}
-                </button>
-                {activeTrack.modules.map((m) => {
-                  const lbl = m.short_title || m.title;
-                  const hasCount = new RegExp(`\\b${m.item_count}\\b`).test(lbl);
-                  return (
+                  {activeTrack.modules.map((m) => (
                     <button
                       key={m.id}
                       type="button"
-                      className={`filter-chip ${m.id === activeModule.id ? 'active' : ''}`}
+                      className={`chip ${m.id === activeModule?.id ? 'active' : ''}`}
                       onClick={() =>
                         navigate({ kind: 'module', trackId: activeTrack.id, moduleId: m.id })
                       }
                     >
-                      {hasCount ? lbl : `${lbl} (${m.item_count})`}
+                      {m.id === activeModule?.id && <Glider menu="modules" />}
+                      {m.short_title || m.title}
+                      <span className="chip-count">{m.item_count}</span>
                     </button>
-                  );
-                })}
-              </div>
-            )}
+                  ))}
+                </nav>
+              )}
 
-            <div className="toolbar">
-              {(() => {
-                const modAllItems = activeModule.sections.flatMap((s) => s.items);
-                const availGroups = FILTER_GROUPS.filter(
-                  (g) =>
-                    g.id === 'all' ||
-                    modAllItems.some((it) => g.types?.includes(it.type))
-                );
-                if (availGroups.length <= 2) return null;
-                return (
-                  <div className="chip-row">
+              <div className="toolbar">
+                <label className="inline-search">
+                  <Search size={16} />
+                  <input
+                    value={localSearch}
+                    onChange={(e) => setLocalSearch(e.target.value)}
+                    placeholder="Filter this page…"
+                    aria-label="Filter lectures and files on this page"
+                  />
+                </label>
+                {isMobile && availGroups.length > 2 && (
+                  <select
+                    className={`format-select ${filterGroup === 'all' ? '' : 'active'}`}
+                    value={filterGroup}
+                    onChange={(e) => setFilterGroup(e.target.value)}
+                    aria-label="Filter by format"
+                  >
+                    {availGroups.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.id === 'all' ? 'All types' : g.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {!isMobile && availGroups.length > 2 && (
+                  <div className="filter-tabs" role="group" aria-label="Filter by format">
                     {availGroups.map((g) => (
                       <button
                         key={g.id}
                         type="button"
-                        className={`filter-chip ${filterGroup === g.id ? 'active' : ''}`}
+                        className={filterGroup === g.id ? 'active' : ''}
+                        aria-pressed={filterGroup === g.id}
                         onClick={() => setFilterGroup(g.id)}
                       >
+                        {filterGroup === g.id && <Glider menu={`filter-${page.kind}`} />}
                         {g.label}
                       </button>
                     ))}
                   </div>
-                );
-              })()}
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                <div className="inline-search" style={{ minWidth: 180 }}>
-                  <Search size={14} />
-                  <input
-                    value={localSearch}
-                    onChange={(e) => setLocalSearch(e.target.value)}
-                    placeholder="Filter lectures & files..."
-                  />
-                </div>
+                )}
                 {!isMobile && (
                   <div className="view-toggle" role="group" aria-label="View mode">
                     <button
                       type="button"
-                      className={viewMode === 'table' ? 'active' : ''}
-                      onClick={() => setViewMode('table')}
+                      className={viewMode === 'list' ? 'active' : ''}
+                      aria-pressed={viewMode === 'list'}
+                      aria-label="List view"
+                      title="List view"
+                      onClick={() => setViewMode('list')}
                     >
-                      <List size={14} /> Table
+                      {viewMode === 'list' && <Glider menu="view" />}
+                      <List size={17} />
                     </button>
                     <button
                       type="button"
                       className={viewMode === 'cards' ? 'active' : ''}
+                      aria-pressed={viewMode === 'cards'}
+                      aria-label="Card view"
+                      title="Card view"
                       onClick={() => setViewMode('cards')}
                     >
-                      <LayoutGrid size={14} /> Cards
+                      {viewMode === 'cards' && <Glider menu="view" />}
+                      <LayoutGrid size={17} />
                     </button>
                   </div>
                 )}
               </div>
-            </div>
 
-            {(() => {
-              const visibleSections = activeModule.sections
-                .map((sec) => {
-                  const filtered = sec.items.filter(filterItem);
-                  if (filtered.length === 0) return null;
-                  return { anchorId: `sec-${sec.id}`, sec, filtered };
-                })
-                .filter(Boolean) as {
-                anchorId: string;
-                sec: (typeof activeModule.sections)[number];
-                filtered: ResourceItem[];
-              }[];
-              const searching = localSearch.trim() !== '' || filterGroup !== 'all';
-              return (
-                <>
-                  {visibleSections.map((vs) => (
-                    <SectionAccordion
-                      key={vs.sec.id}
-                      id={vs.anchorId}
-                      title={vs.sec.title}
-                      items={vs.filtered}
-                      viewMode={effectiveViewMode}
-                      defaultOpen={visibleSections.length <= 2}
-                      forceOpen={searching}
-                    />
-                  ))}
-                </>
-              );
-            })()}
-          </>
-        )}
+              <div className="page-body">
+                {visibleGroups.map((group) => (
+                  <Fragment key={group}>
+                    {group && visibleGroups.length > 1 && <h2 className="group-title">{group}</h2>}
+                    <div className="acc-group">
+                      {visibleSections
+                        .filter((vs) => vs.group === group)
+                        .map((vs) => (
+                          <SectionAccordion
+                            key={`${toHash(page)}-${vs.key}`}
+                            memoryKey={`${toHash(page)}-${vs.key}`}
+                            id={vs.anchorId}
+                            title={vs.heading}
+                            items={vs.items}
+                            viewMode={effectiveViewMode}
+                            defaultOpen={
+                              activeModule
+                                ? vs.key === visibleSections[0].key || pageSections.length <= 2
+                                : pageSections.length === 1
+                            }
+                            forceOpen={filtering}
+                            plain={pageSections.length === 1}
+                          />
+                        ))}
+                    </div>
+                  </Fragment>
+                ))}
+              </div>
+              {visibleSections.length === 0 && (
+                <div className="empty-state">
+                  <p>Nothing on this page matches that filter.</p>
+                  <button
+                    type="button"
+                    className="btn btn-soft"
+                    onClick={() => {
+                      setLocalSearch('');
+                      setFilterGroup('all');
+                    }}
+                  >
+                    Clear filters
+                  </button>
+                </div>
+              )}
+            </>
+          )}
 
-        <footer className="site-footer">
-          <div>
-            <strong>Kasr Al-Ainy Pathology Index</strong> — Educational guide for{' '}
-            <strong>{catalog.instructor}</strong>. Updated from the Main Pathology Channel (
-            {catalog.stats.date_span_gp}) &amp; Systemic 198 Group ({catalog.stats.date_span_sy}).
-          </div>
-          <div>
-            Last synced: <span className="footer-date">{formatShortDate(catalog.generated_at)}</span> ·{' '}
-            <a
-              href="https://github.com/mohamedelsaadany-art/ka-pathology-index"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Source on GitHub ↗
-            </a>
-          </div>
-        </footer>
+          <footer className="site-footer">
+            <p>
+              Lectures, notes and books belong to <strong>Dr. Eman Khaled, MD</strong>.
+            </p>
+            <p>Updated {formatShortDate(catalog.generated_at)}</p>
+          </footer>
+        </div>
       </main>
 
       {showBackToTop && !searchOpen && (
         <button
           type="button"
-          className="back-to-top-btn"
+          className="back-to-top"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Back to top"
           title="Back to top"
@@ -1100,11 +1029,14 @@ export default function App() {
       )}
 
       <CommandSearch
+        anchor={isMobile ? null : searchAnchor}
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         items={allItems}
         onJumpToModule={(trackId, moduleId) =>
-          navigate({ kind: 'module', trackId, moduleId })
+          navigate(
+            trackId === 'playlists' ? { kind: 'playlists' } : { kind: 'module', trackId, moduleId }
+          )
         }
       />
     </div>

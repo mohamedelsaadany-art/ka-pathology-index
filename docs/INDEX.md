@@ -1,4 +1,4 @@
-# Kasr Al-Ainy Pathology — Master Markdown Index
+# Dr. Eman Khaled Pathology Index — Master Markdown Index
 
 Generated: `2026-12-21` · Instructor: **Dr. Eman Khaled, MD (SYMPHONY OF PINK AND PURPLE)**
 
@@ -6,7 +6,7 @@ Generated: `2026-12-21` · Instructor: **Dr. Eman Khaled, MD (SYMPHONY OF PINK A
 
 | Track | Modules | Items | Document |
 | :--- | ---: | ---: | :--- |
-| **Orientation, Study Method & Playlists** | 2 | 30 | [orientation.md](orientation.md) |
+| **Orientation & Study Method** | 2 | 30 | [orientation.md](orientation.md) |
 | **General Pathology (2nd Year · 208 & 210)** | 5 | 72 | [general-pathology.md](general-pathology.md) |
 | **Systemic Pathology (3rd Year · Module 310)** | 7 | 62 | [systemic-pathology.md](systemic-pathology.md) |
 | **Practical Pathology (Slides, Jars & Atlases)** | 3 | 99 | [practical.md](practical.md) |

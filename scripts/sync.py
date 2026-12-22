@@ -19,6 +19,7 @@ STEPS = [
     "enrich_links.py",
     "build_catalog.py",
     "verify_catalog.py",
+    "sync_playlists.py",
     "generate_markdown.py",
 ]
 

@@ -103,7 +103,7 @@ def main() -> None:
 
     # docs/INDEX.md
     idx_lines = [
-        "# Kasr Al-Ainy Pathology — Master Markdown Index",
+        "# Dr. Eman Khaled Pathology Index — Master Markdown Index",
         "",
         f"Generated: `{cat['generated_at'][:10]}` · Instructor: **{cat['instructor']}**",
         "",
@@ -117,9 +117,10 @@ def main() -> None:
     idx_lines.append("")
     (DOCS_DIR / "INDEX.md").write_text("\n".join(idx_lines), encoding="utf-8")
 
+    channel = json.loads((ROOT / "site" / "src" / "data" / "playlists.json").read_text(encoding="utf-8"))["playlists"]
     # README.md
     readme = [
-        "# Kasr Al-Ainy Pathology Index — Dr. Eman Khaled",
+        "# Dr. Eman Khaled Pathology Index",
         "",
         "> **One clean, mobile-first link for every lecture, playlist, revision, practical slide, jar, book, whiteboard, and voice note** from [`@generalpatheman`](https://t.me/generalpatheman) and [`@systmic198`](https://t.me/systmic198).",
         "",
@@ -131,7 +132,7 @@ def main() -> None:
         "| :--- | ---: |",
         f"| Curated Module & Lecture Links | **{st['total_curated_items']}** |",
         f"| YouTube Lectures (titled + durations) | **{st['total_youtube_videos']}** |",
-        f"| YouTube Playlists Expanded | **{st['total_playlists']}** ({st['total_playlist_entries']} lectures) |",
+        f"| YouTube Playlists on the Channel | **{len(channel)}** ({len({v['id'] for p in channel for v in p['videos']})} videos) |",
         f"| Books, Q&A Sheets & PDFs | **{st['total_documents']}** |",
         f"| Practical Slides, Jars & Drills | **{st['total_practical_items']}** |",
         f"| Revisions & Exam Night Videos | **{st['total_revisions']}** |",
