@@ -258,8 +258,6 @@ export default function App() {
   const pageRef = useRef(page);
   pageRef.current = page;
 
-  const mainRef = useRef<HTMLElement>(null);
-  const shownPage = useRef(page);
 
   // How each visited page was left, by its place in this tab's history.
   const visits = useRef<PageView[]>([]);
@@ -290,25 +288,6 @@ export default function App() {
   // Before paint, so a page never flashes at the wrong position.
   useLayoutEffect(() => {
     window.scrollTo({ top: pendingScroll.current, behavior: 'instant' });
-  }, [page]);
-
-  // Browsers without view transitions still get a soft arrival.
-  useLayoutEffect(() => {
-    const prev = shownPage.current;
-    shownPage.current = page;
-    if (toHash(prev) === toHash(page) || 'startViewTransition' in document) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const sameTrack = 'trackId' in prev && 'trackId' in page && prev.trackId === page.trackId;
-    const target = sameTrack
-      ? mainRef.current?.querySelector('.page-body')
-      : mainRef.current;
-    target?.animate(
-      [
-        { opacity: 0, transform: 'translateY(14px)' },
-        { opacity: 1, transform: 'none' },
-      ],
-      { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-    );
   }, [page]);
 
   const lastStrip = useRef<HTMLElement | null>(null);
@@ -572,7 +551,7 @@ export default function App() {
         </nav>
       </header>
 
-      <main ref={mainRef}>
+      <main>
         {page.kind === 'home' && isMobile && (
           <PhoneHome
             tracks={catalog.tracks}

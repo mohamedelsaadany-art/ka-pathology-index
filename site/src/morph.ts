@@ -1,7 +1,7 @@
 import { flushSync } from 'react-dom';
 
 interface MorphOptions {
-  /** The tile or topic that was tapped: it grows into the next page's header. */
+  /** The tile or topic that was tapped: it grows into the next page's banner. */
   source?: HTMLElement | null;
   /** Which way the content travels: 1 towards a later tab, -1 towards an earlier one. */
   direction?: 1 | -1;
@@ -37,51 +37,94 @@ function passTapsOn(transition: ViewTransition, after: () => void): void {
   transition.finished.then(done, done);
 }
 
-const HEAD = '.page-head, .ph-hero, .hero';
+const BANNER = '.page-head, .ph-hero, .hero';
+const banner = () => document.querySelector<HTMLElement>(BANNER);
+/** The banner's colour is painted by its ::before, so it can change size on its own. */
+const colourOf = (el: HTMLElement) =>
+  getComputedStyle(el, el.matches(BANNER) ? '::before' : null).backgroundColor;
+
+/** Changes page. The coloured banner under the tabs stays one shape throughout. */
+export function morph(update: () => void, options: MorphOptions = {}): void {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) update();
+  else if (options.source && canAnimate()) openFrom(options.source, update);
+  else reshape(update, options);
+}
 
 /**
- * Changes page with a morph. The header (or the tapped tile) reshapes and
- * recolours into the next page's header while the content travels sideways.
- * Returns false when the change was immediate: older browsers, reduced motion.
+ * Tabs, chapters and back. Moves the real page rather than pictures of it: the
+ * banner takes over the old one's height and colour and eases into its own, and
+ * everything below rides on its lower edge, so nothing overlaps or jumps.
  */
-export function morph(update: () => void, options: MorphOptions = {}): boolean {
-  if (!canAnimate()) {
-    update();
-    return false;
+function reshape(update: () => void, { direction = 1, sameTrack = false }: MorphOptions): void {
+  const barBottom = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
+  const old = banner();
+  const oldHeight = old ? old.getBoundingClientRect().bottom - barBottom : 0;
+  const oldColour = old ? colourOf(old) : '';
+
+  flushSync(update);
+
+  const head = banner();
+  if (!head || typeof head.animate !== 'function') return;
+  const box = head.getBoundingClientRect();
+  const attached = oldHeight > 24 && Math.abs(box.top - barBottom) < 2;
+  const shift = attached ? oldHeight - box.height : 0;
+  const glide = { duration: 400, easing: 'cubic-bezier(0.3, 0.9, 0.25, 1)' };
+  const side = direction * 22;
+
+  if (attached) {
+    head.animate(
+      [
+        { backgroundColor: oldColour, transform: `scaleY(${Math.max(1, oldHeight / box.height)})` },
+        { backgroundColor: colourOf(head), transform: 'none' },
+      ],
+      { ...glide, pseudoElement: '::before' }
+    );
+    if (shift < 0) {
+      head.animate([{ clipPath: `inset(0 0 ${-shift}px 0)` }, { clipPath: 'inset(0)' }], glide);
+    }
   }
+  for (const el of head.children) {
+    el.animate([{ opacity: 0, translate: `${side}px 0` }, { opacity: 1, translate: '0 0' }], {
+      duration: 320,
+      easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+    });
+  }
+  for (let el = head.nextElementSibling; el; el = el.nextElementSibling) {
+    const stays = sameTrack && el.matches('.module-strip');
+    el.animate(
+      stays
+        ? [{ translate: `0 ${shift}px` }, { translate: '0 0' }]
+        : [
+            { opacity: 0, translate: `${side}px ${shift}px` },
+            { opacity: 1, offset: 0.6 },
+            { translate: '0 0' },
+          ],
+      glide
+    );
+  }
+}
 
+/** The tapped tile's shape and colour grow into the next page's banner. */
+function openFrom(source: HTMLElement, update: () => void): void {
   const root = document.documentElement;
-  const named: HTMLElement[] = [];
-  const name = (el: HTMLElement | null, as: string) => {
-    if (!el) return;
-    el.style.viewTransitionName = as;
-    named.push(el);
-  };
-  const release = () => {
-    while (named.length) named.pop()!.style.viewTransitionName = '';
-  };
-  const colour = (el: HTMLElement) => getComputedStyle(el).backgroundColor;
-  const strip = () => document.querySelector<HTMLElement>('.module-strip');
-
-  // A header already scrolled out of sight has nothing to morph from.
-  const oldHead = document.querySelector<HTMLElement>(HEAD);
-  const from =
-    options.source ?? (oldHead && oldHead.getBoundingClientRect().bottom > 110 ? oldHead : null);
-  name(from, 'page-head');
-  if (options.sameTrack) name(strip(), 'module-strip');
-  root.style.setProperty('--morph-from', from ? colour(from) : 'transparent');
-  root.dataset.morph = options.source ? 'open' : options.direction === -1 ? 'back' : 'forward';
+  let head: HTMLElement | null = null;
+  source.style.viewTransitionName = 'page-head';
+  root.style.setProperty('--morph-from', colourOf(source));
 
   const transition = document.startViewTransition(() => {
     flushSync(update);
-    release();
-    const head = document.querySelector<HTMLElement>(HEAD);
-    name(head, 'page-head');
-    if (options.sameTrack) name(strip(), 'module-strip');
-    if (head) root.style.setProperty('--morph-to', colour(head));
+    source.style.viewTransitionName = '';
+    head = banner();
+    if (!head) return;
+    head.style.viewTransitionName = 'page-head';
+    root.style.setProperty('--morph-to', colourOf(head));
+    // The growing tile is the banner's colour until it lands; two layers would show an edge.
+    root.dataset.morph = 'open';
   });
-  passTapsOn(transition, release);
-  return true;
+  passTapsOn(transition, () => {
+    if (head) head.style.viewTransitionName = '';
+    if (root.dataset.morph === 'open') delete root.dataset.morph;
+  });
 }
 
 const POINTS = 120;

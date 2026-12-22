@@ -61,6 +61,8 @@ function findFaults() {
     while (q) {
       const glider = q.querySelector(':scope > .glider');
       bg = rgb(getComputedStyle(glider || q).backgroundColor);
+      const under = getComputedStyle(q, '::before');
+      if (bg[3] < 250 && under.content !== 'none' && under.position === 'absolute') bg = rgb(under.backgroundColor);
       if (bg[3] > 250) break;
       q = q.parentElement;
     }
@@ -208,13 +210,53 @@ async function menus(browser) {
   await p.context().close();
 }
 
+/** On every frame of a page change the content must sit on the banner's edge, at its true size. */
+async function bannerStaysAttached(browser) {
+  const p = await newPhone(browser, 'light');
+  for (const [name, hash, tab] of [
+    ['home to modules', 'home', 2], ['modules to playlists', 'modules', 3], ['playlists to practical', 'playlists', 4],
+    ['practical to revisions', 'track/practical', 5], ['revisions to home', 'track/revisions', 1],
+  ]) {
+    await p.goto('about:blank');
+    await p.goto(BASE + '#' + hash);
+    await p.waitForTimeout(900);
+    const seen = await p.evaluate(async (tab) => {
+      const look = () => {
+        const head = document.querySelector('.page-head, .ph-hero');
+        const next = head.nextElementSibling;
+        const r = head.getBoundingClientRect();
+        const scale = new DOMMatrix(getComputedStyle(head, '::before').transform).d;
+        const clip = parseFloat(getComputedStyle(head).clipPath.match(/inset\(0px 0px ([\d.]+)px/)?.[1] ?? 0);
+        const n = next.getBoundingClientRect();
+        return { edge: r.top + r.height * scale - clip, top: n.top, squash: n.height / next.offsetHeight, animating: head.getAnimations({ subtree: true }).length };
+      };
+      document.querySelector(`.mobile-tab:nth-child(${tab})`).click();
+      const frames = [];
+      const end = performance.now() + 650;
+      while (performance.now() < end) { await new Promise(requestAnimationFrame); frames.push(look()); }
+      const rest = frames.at(-1).top - frames.at(-1).edge;
+      return {
+        drift: Math.max(...frames.map((f) => Math.abs(f.top - f.edge - rest))),
+        squash: Math.min(...frames.map((f) => f.squash)),
+        moved: frames[0].animating,
+        frozen: Boolean(document.activeViewTransition),
+      };
+    }, tab);
+    if (seen.drift > 2) problems.push(`${name}: content drifts ${seen.drift.toFixed(1)}px from the banner`);
+    if (seen.squash < 0.99) problems.push(`${name}: content is squashed to ${seen.squash.toFixed(2)}`);
+    if (!seen.moved) problems.push(`${name}: banner did not animate`);
+  }
+  await p.context().close();
+}
+
 /** Slows each transition down 10x in the browser and photographs evenly spaced moments. */
 async function transitions(browser) {
   const p = await newPhone(browser, 'light');
   const cdp = await p.context().newCDPSession(p);
   await cdp.send('Animation.enable');
   const steps = [
-    ['tab', '#home', '.mobile-tab:nth-child(4)'],
+    ['tab', '#home', '.mobile-tab:nth-child(2)'],
+    ['tab-home', '#track/revisions', '.mobile-tab:nth-child(1)'],
     ['tab-back', '#track/practical', '.mobile-tab:nth-child(2)'],
     ['tile', '#home', '.ph-systemic-pathology'],
     ['chapter', '#track/systemic-pathology', '.module-strip .chip:nth-child(3)'],
@@ -282,7 +324,7 @@ async function transitions(browser) {
   const browser = await chromium.launch();
   await Promise.all([
     pages(browser, 'light', 390), pages(browser, 'dark', 390),
-    pages(browser, 'light', 320), pages(browser, 'light', 430), goingBack(browser), menus(browser),
+    pages(browser, 'light', 320), pages(browser, 'light', 430), goingBack(browser), menus(browser), bannerStaysAttached(browser),
   ]);
   await transitions(browser);
   await browser.close();

@@ -396,29 +396,12 @@ kbd {
   view-transition-name: topbar;
 }
 ::view-transition-group(*) {
-  animation-duration: 0.48s;
+  animation-duration: 0.44s;
   animation-timing-function: cubic-bezier(0.5, 0, 0.12, 1);
 }
-
-/* Menus stay live so their highlight can stretch during the change */
-::view-transition-group(topbar),
-::view-transition-group(module-strip) {
-  z-index: 10;
-}
-::view-transition-old(topbar),
-::view-transition-old(module-strip) {
-  display: none;
-}
-::view-transition-new(topbar),
-::view-transition-new(module-strip) {
-  animation: none;
-}
-
-/* Header: one shape that changes size and colour; only the words swap */
-::view-transition-image-pair(page-head) {
-  overflow: clip;
-  animation: recolour 0.48s cubic-bezier(0.5, 0, 0.12, 1) both;
-}
+/* Never stretch the page's picture: some phone browsers report its height with the address bar */
+::view-transition-old(root),
+::view-transition-new(root),
 ::view-transition-old(page-head),
 ::view-transition-new(page-head) {
   width: 100%;
@@ -427,15 +410,24 @@ kbd {
   object-fit: none;
   object-position: left top;
 }
-@keyframes recolour {
-  from {
-    background: var(--morph-from);
-  }
-  to {
-    background: var(--morph-to);
-  }
+
+/* The top bar stays live so its highlight can stretch during the change */
+::view-transition-group(topbar) {
+  z-index: 10;
 }
-@keyframes recolour-tile {
+::view-transition-old(topbar) {
+  display: none;
+}
+::view-transition-new(topbar) {
+  animation: none;
+}
+
+/* A tapped tile grows into the banner; only the words swap */
+::view-transition-image-pair(page-head) {
+  overflow: clip;
+  animation: grow-tile 0.44s cubic-bezier(0.5, 0, 0.12, 1) both;
+}
+@keyframes grow-tile {
   from {
     border-radius: 22px;
     background: var(--morph-from);
@@ -444,36 +436,44 @@ kbd {
     background: var(--morph-to);
   }
 }
-[data-morph="open"]::view-transition-image-pair(page-head) {
-  animation-name: recolour-tile;
-}
-
-/* The old page leaves before the next arrives, so they never show through each other */
 ::view-transition-old(root),
 ::view-transition-old(page-head) {
   animation: leave 0.12s cubic-bezier(0.4, 0, 1, 1) both;
 }
 ::view-transition-new(root),
 ::view-transition-new(page-head) {
-  animation: arrive 0.36s 0.13s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-[data-morph="forward"] {
-  --travel: 56px;
-}
-[data-morph="back"] {
-  --travel: -56px;
+  animation: arrive 0.32s 0.13s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @keyframes leave {
   to {
-    transform: translateX(calc(var(--travel, 0px) * -0.6));
     opacity: 0;
   }
 }
 @keyframes arrive {
   from {
-    transform: translateX(var(--travel, 0px));
     opacity: 0;
   }
+}
+
+/* Banner under the tabs: its colour is a layer of its own, so it can reshape between pages */
+.page-head,
+.ph-hero,
+.hero {
+  position: relative;
+  isolation: isolate;
+}
+.page-head::before,
+.ph-hero::before,
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--banner);
+  transform-origin: top;
+}
+[data-morph="open"] .page-head::before {
+  opacity: 0;
 }
 
 /* Theme change: the new look sits above the old one and is revealed by the wave */
@@ -596,8 +596,7 @@ kbd {
 
 /* ---------- Hero ---------- */
 .hero {
-  position: relative;
-  background: var(--hero-bg);
+  --banner: var(--hero-bg);
   overflow: hidden;
 }
 .hero-inner {
@@ -726,6 +725,8 @@ kbd {
   display: block;
   width: 100%;
   height: 100%;
+}
+.tissue.first-look img {
   animation: focus-in 1.1s var(--ease) both;
 }
 @keyframes focus-in {
@@ -967,7 +968,7 @@ kbd {
   /* Edge to edge while its content keeps the page margins */
   margin: 0 calc(50% - 50vw) 24px;
   padding: 38px calc(50vw - 50%) 32px;
-  background: var(--head-bg);
+  --banner: var(--head-bg);
 }
 .page-head-top {
   display: flex;
