@@ -337,12 +337,12 @@ export default function App() {
     (page.kind === 'track' || page.kind === 'module') && page.trackId === 'revisions';
   const isBooksActive =
     (page.kind === 'track' || page.kind === 'module') && page.trackId === 'books-files';
-  const isModulesActive = page.kind === 'modules';
   const isBottomModulesActive =
     page.kind === 'modules' ||
     ((page.kind === 'track' || page.kind === 'module') &&
       !isPlaylistsActive &&
       !isPracticalActive);
+  const isModulesActive = isBottomModulesActive && !isRevisionsActive && !isBooksActive;
 
   const mobileHeaderTitle =
     page.kind === 'modules'

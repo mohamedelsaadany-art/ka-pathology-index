@@ -1327,14 +1327,18 @@ kbd {
 }
 .search-filter-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-shrink: 0;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
   padding: 4px 16px 12px;
   border-bottom: 1px solid var(--border);
 }
 .search-filter-row .chip {
+  flex-shrink: 0;
   min-height: 32px;
-  padding: 0 12px;
+  padding: 0 10px;
+  font-size: 0.84rem;
 }
 .search-results {
   padding: 8px 10px 14px;
@@ -1521,9 +1525,9 @@ kbd {
     font-size: 1.9rem;
   }
   .hero-theme {
-    max-width: 66%;
     margin-top: 6px;
-    font-size: 1.12rem;
+    font-size: 1.02rem;
+    white-space: nowrap;
   }
   .staff {
     height: 92px;
