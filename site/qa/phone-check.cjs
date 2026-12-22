@@ -104,6 +104,65 @@ async function pages(browser, theme, width) {
   await p.context().close();
 }
 
+/** Back must return to the screen the student came from, as they left it. */
+async function goingBack(browser) {
+  const p = await newPhone(browser, 'light');
+  const arrow = () => p.locator('.crumb-back').tap();
+  const at = () => p.evaluate(() => [location.hash, Math.round(scrollY)]);
+  const expect = async (what, hash, scroll) => {
+    await p.waitForTimeout(700);
+    const [h, y] = await at();
+    if (h !== hash || Math.abs(y - scroll) > 3) problems.push(`back: ${what} gave ${h} at ${y}, wanted ${hash} at ${scroll}`);
+  };
+  await p.goto(BASE + '#home');
+  await p.waitForTimeout(500);
+  await p.evaluate(() => scrollTo({ top: 420, behavior: 'instant' }));
+  await p.locator('.ph-topics button').first().tap();
+  await p.waitForTimeout(700);
+  await arrow();
+  await expect('topic opened from Home', '#home', 420);
+
+  // Home > Systemic > open a section, scroll > GIT, then all the way back
+  await p.evaluate(() => scrollTo({ top: 60, behavior: 'instant' }));
+  await p.locator('.ph-systemic-pathology').tap();
+  await p.waitForTimeout(700);
+  await p.locator('.acc-head').nth(2).tap();
+  await p.waitForTimeout(400);
+  await p.evaluate(() => scrollTo({ top: 300, behavior: 'instant' }));
+  const opened = await p.locator('.acc-head[aria-expanded=true]').count();
+  await p.evaluate(() => document.querySelector('.module-strip .chip:nth-child(3)').click());
+  await p.waitForTimeout(700);
+  await p.goBack(); // the phone's own back button
+  await expect('chapter opened from Systemic', '#track/systemic-pathology', 300);
+  if ((await p.locator('.acc-head[aria-expanded=true]').count()) !== opened) problems.push('back: opened section was closed again');
+  await p.evaluate(() => document.querySelector('.crumb-back').click());
+  await expect('Systemic opened from Home', '#home', 60);
+  await p.goForward();
+  await expect('forward', '#track/systemic-pathology', 300);
+
+  // Home > Playlists tab > Practical tab
+  await p.goto('about:blank');
+  await p.goto(BASE + '#home');
+  await p.waitForTimeout(400);
+  await p.locator('.mobile-tab:nth-child(3)').tap();
+  await p.waitForTimeout(500);
+  await p.locator('.mobile-tab:nth-child(4)').tap();
+  await p.waitForTimeout(500);
+  await arrow();
+  await expect('Practical after Playlists', '#module/orientation/playlists', 0);
+
+  // A shared link has nothing to go back to, so it goes up a level
+  await p.context().close();
+  const q = await newPhone(browser, 'light');
+  await q.goto(BASE + '#module/systemic-pathology/git');
+  await q.waitForTimeout(400);
+  await q.locator('.crumb-back').tap();
+  await q.waitForTimeout(600);
+  const h = await q.evaluate(() => location.hash);
+  if (h !== '#track/systemic-pathology') problems.push(`back: shared link gave ${h}`);
+  await q.context().close();
+}
+
 /** Slows each transition down 10x in the browser and photographs evenly spaced moments. */
 async function transitions(browser) {
   const p = await newPhone(browser, 'light');
@@ -150,7 +209,7 @@ async function transitions(browser) {
   const browser = await chromium.launch();
   await Promise.all([
     pages(browser, 'light', 390), pages(browser, 'dark', 390),
-    pages(browser, 'light', 320), pages(browser, 'light', 430),
+    pages(browser, 'light', 320), pages(browser, 'light', 430), goingBack(browser),
   ]);
   await transitions(browser);
   await browser.close();
