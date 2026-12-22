@@ -403,7 +403,7 @@ kbd {
   animation: page-out 0.12s linear both;
 }
 ::view-transition-new(root) {
-  animation: page-in 0.3s 0.12s var(--ease) both;
+  animation: page-in 0.26s 0.1s var(--ease) both;
 }
 @keyframes page-out {
   to {
@@ -445,10 +445,10 @@ kbd {
   object-position: left top;
 }
 ::view-transition-old(page-head) {
-  animation: page-out 0.1s linear both;
+  animation: page-out 0.07s linear both;
 }
 ::view-transition-new(page-head) {
-  animation: page-in 0.24s 0.18s linear both;
+  animation: page-in 0.2s 0.07s linear both;
 }
 
 /* ---------- Top bar ---------- */
