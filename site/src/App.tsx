@@ -12,11 +12,9 @@ import {
   FileText,
   Flame,
   Headphones,
-  Home,
   LayoutGrid,
   Link2,
   List,
-  ListVideo,
   Microscope,
   Moon,
   Play,
@@ -387,10 +385,10 @@ export default function App() {
   ];
 
   const mobileTabs = [
-    { label: 'Home', icon: <Home size={17} />, active: page.kind === 'home', to: navItems[0].to },
-    { label: 'Modules', icon: <BookOpen size={17} />, active: isBottomModulesActive, to: navItems[1].to },
-    { label: 'Playlists', icon: <ListVideo size={17} />, active: isPlaylistsActive, to: navItems[2].to },
-    { label: 'Practical', icon: <Microscope size={17} />, active: isPracticalActive, to: navItems[3].to },
+    { label: 'Home', active: page.kind === 'home', to: navItems[0].to },
+    { label: 'Modules', active: isBottomModulesActive, to: navItems[1].to },
+    { label: 'Playlists', active: isPlaylistsActive, to: navItems[2].to },
+    { label: 'Practical', active: isPracticalActive, to: navItems[3].to },
   ];
 
   return (
@@ -457,8 +455,7 @@ export default function App() {
               aria-current={t.active ? 'page' : undefined}
               onClick={() => navigate(t.to)}
             >
-              {t.icon}
-              <span>{t.label}</span>
+              {t.label}
             </button>
           ))}
           <button
@@ -466,8 +463,7 @@ export default function App() {
             className={`mobile-tab ${searchOpen ? 'active' : ''}`}
             onClick={() => setSearchOpen(true)}
           >
-            <Search size={17} />
-            <span>Search</span>
+            Search
           </button>
         </nav>
       </header>
@@ -524,6 +520,32 @@ export default function App() {
                 ))}
               </dl>
 
+              <section className="block block-sources">
+                <h2 className="block-title">Official sources</h2>
+                <div className="source-grid">
+                  {catalog.sources.map((s) => (
+                    <a
+                      key={s.url}
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`source source-${s.platform}`}
+                    >
+                      <span className="source-icon" aria-hidden="true">
+                        {renderSourceIcon(s.platform)}
+                      </span>
+                      <span className="source-copy">
+                        <span className="source-title">
+                          {isMobile ? shortSourceLabel(s) : s.label}
+                        </span>
+                        <span className="source-cta">{s.cta}</span>
+                      </span>
+                      <ArrowUpRight size={16} className="source-arrow" />
+                    </a>
+                  ))}
+                </div>
+              </section>
+
               <section className="block">
                 <h2 className="block-title">Browse by track</h2>
                 <div className="core-grid">
@@ -538,7 +560,9 @@ export default function App() {
                         >
                           <span className="core-title">
                             {tr.short_title}
-                            <ArrowRight size={22} />
+                            <span className="core-count">
+                              {tr.item_count} <ArrowRight size={20} />
+                            </span>
                           </span>
                           <span className="core-desc">{tr.description}</span>
                         </button>
@@ -582,27 +606,6 @@ export default function App() {
               </section>
 
               <section className="block">
-                <h2 className="block-title">Official sources</h2>
-                <div className="source-grid">
-                  {catalog.sources.map((s) => (
-                    <a
-                      key={s.url}
-                      href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`source source-${s.platform}`}
-                    >
-                      <span className="source-icon" aria-hidden="true">
-                        {renderSourceIcon(s.platform)}
-                      </span>
-                      <span className="source-title">{shortSourceLabel(s)}</span>
-                      <ArrowUpRight size={16} className="source-arrow" />
-                    </a>
-                  ))}
-                </div>
-              </section>
-
-              <section className="block">
                 <div className="block-head">
                   <h2 className="block-title">Latest additions</h2>
                   <button type="button" className="text-btn" onClick={() => setSearchOpen(true)}>
@@ -610,7 +613,7 @@ export default function App() {
                   </button>
                 </div>
                 <div className="panel">
-                  <ResourceList items={latestItems} viewMode="list" />
+                  <ResourceList items={isMobile ? latestItems.slice(0, 3) : latestItems} viewMode="list" />
                 </div>
               </section>
             </>
@@ -635,7 +638,10 @@ export default function App() {
                       <span className="track-icon">{renderTrackIcon(tr.icon, 20)}</span>
                       <span className="directory-copy">
                         <span className="directory-title">
-                          {tr.short_title} <ArrowRight size={16} />
+                          {tr.short_title}
+                          <span className="directory-all">
+                            All {tr.item_count} <ArrowRight size={15} />
+                          </span>
                         </span>
                         <span className="directory-desc">{tr.description}</span>
                       </span>
@@ -772,7 +778,7 @@ export default function App() {
 
               {visibleSections.map((vs) => (
                 <SectionAccordion
-                  key={vs.key}
+                  key={`${page.kind}-${vs.key}`}
                   id={vs.anchorId}
                   title={vs.heading}
                   items={vs.items}

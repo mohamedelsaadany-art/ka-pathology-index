@@ -155,7 +155,9 @@ const Resource: React.FC<{ item: ResourceItem }> = ({ item }) => (
         {item.duration && <span>{item.duration}</span>}
         {item.file_size && <span>{item.file_size}</span>}
         {item.date && <span>{formatShortDate(item.date)}</span>}
-        {item.cohort && !isRedundantCohort(item.cohort, item.date) && <span>{item.cohort}</span>}
+        {item.cohort && !isRedundantCohort(item.cohort, item.date) && (
+          <span className="res-cohort">{item.cohort}</span>
+        )}
         <a href={item.source_url} target="_blank" rel="noopener noreferrer">
           {sourceNameForChannel(item.source_channel)} #{item.source_id}
         </a>
