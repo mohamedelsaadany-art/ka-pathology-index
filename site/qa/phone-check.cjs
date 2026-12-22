@@ -170,6 +170,7 @@ async function transitions(browser) {
   await cdp.send('Animation.enable');
   const steps = [
     ['tab', '#home', '.mobile-tab:nth-child(4)'],
+    ['tab-back', '#track/practical', '.mobile-tab:nth-child(2)'],
     ['tile', '#home', '.ph-systemic-pathology'],
     ['chapter', '#track/systemic-pathology', '.module-strip .chip:nth-child(3)'],
     ['search', '#home', '.search-trigger'],
@@ -181,11 +182,25 @@ async function transitions(browser) {
     await p.waitForTimeout(700);
     await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.08 });
     await p.locator(target).tap({ noWaitAfter: true });
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 7; i++) {
       await p.screenshot({ path: `${OUT}/move-${name}-${i}.png` });
-      await p.waitForTimeout(550);
+      await p.waitForTimeout(420);
     }
   }
+  // Someone tapping through tabs quickly must land on the last one tapped
+  await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 });
+  await p.goto('about:blank');
+  await p.goto(BASE + '#home');
+  await p.waitForTimeout(600);
+  for (const n of [2, 4, 3, 5]) {
+    const b = await p.locator(`.mobile-tab:nth-child(${n})`).boundingBox();
+    await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+    await p.waitForTimeout(110);
+  }
+  await p.waitForTimeout(800);
+  const landed = await p.evaluate(() => [location.hash, document.querySelector('.page-title')?.textContent]);
+  if (landed[0] !== '#track/revisions' || !/Revision/.test(landed[1])) problems.push(`quick taps landed on ${landed}`);
+
   // Real-speed smoothness: longest gap between painted frames during each move
   await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 });
   for (const [name, from, target] of steps) {
