@@ -8,12 +8,12 @@
 
 | Resource | Count |
 | :--- | ---: |
-| Curated Module & Lecture Links | **576** |
+| Curated Module & Lecture Links | **571** |
 | YouTube Lectures (titled + durations) | **223** |
 | YouTube Playlists on the Channel | **105** (504 videos) |
 | Books, Q&A Sheets & PDFs | **234** |
 | Practical Slides, Jars & Drills | **99** |
-| Revisions & Exam Night Videos | **148** |
+| Revisions & Exam Night Videos | **144** |
 | Board Photos | **95** |
 | Voice Notes & Audio Records | **242** |
 
@@ -21,9 +21,9 @@
 
 - **[Orientation & Study Method](docs/orientation.md)** — 30 items · _Start here: module introductions, how to study pathology, and how to use the microscope._
 - **[General Pathology (2nd Year · 208 & 210)](docs/general-pathology.md)** — 72 items · _Complete 2nd-year curriculum: Inflammation, Repair, Disorders of Growth, Neoplasia, Blood Flow, Infections, TB, Bilharziasis & Module 210 CVS._
-- **[Systemic Pathology (3rd Year · Module 310)](docs/systemic-pathology.md)** — 62 items · _Organ-system pathology lectures organized by system with paired whiteboards, notes, and cohort tags (2025/26 & 2027)._
+- **[Systemic Pathology (3rd Year · Module 310)](docs/systemic-pathology.md)** — 61 items · _Organ-system pathology lectures organized by system with paired whiteboards, notes, and cohort tags (2025/26 & 2027)._
 - **[Practical Pathology (Slides, Jars & Atlases)](docs/practical.md)** — 99 items · _Histopathology microscope slides, gross pathology jars, data show sessions, case drills, and practical orientation._
-- **[Revisions, Crash Courses & Exam Night](docs/revisions.md)** — 148 items · _Rapid reviews, full organ-system revisions, crash courses, MCQ marathons, and latest Dec 2026 exam-night sessions._
+- **[Revisions, Crash Courses & Exam Night](docs/revisions.md)** — 144 items · _Rapid reviews, full organ-system revisions, crash courses, MCQ marathons, and latest Dec 2026 exam-night sessions._
 - **[Books, Notes, Whiteboards & Q&A Banks](docs/books-files.md)** — 109 items · _Downloadable Telegram PDFs: core books, practical books, whiteboard compilations, atlases, Q&A guides, MCQ banks, and past exams._
 - **[Voice Notes, Schedules & Extras](docs/community-extras.md)** — 56 items · _Dr. Eman's voice explanations, module schedules, study plans, and master Telegram index posts._
 
