@@ -8,7 +8,7 @@ Rapid reviews, full organ-system revisions, crash courses, MCQ marathons, and la
 
 _High-yield night-before videos, quick recordings, and live Dec 2026 MCQ revision sessions._
 
-### Exam Night & Quick Revisions (27)
+### Exam Night & Quick Revisions (23)
 
 | Title & Context | Type | Details | Links |
 | :--- | :--- | :--- | :--- |
@@ -17,10 +17,6 @@ _High-yield night-before videos, quick recordings, and live Dec 2026 MCQ revisio
 | **[Breast, exam night quick revision](https://www.youtube.com/watch?v=SGm_q4JOh6w)**<br><sub>Dr. Eman Khaled lecture video on YouTube.</sub> | `exam_night` | 12:39 · 2026-10-16 | [Source #1363](https://t.me/systmic198/1363) |
 | **[Female, exam night quick revision](https://www.youtube.com/watch?v=l9PlxAU0CQI)**<br><sub>Dr. Eman Khaled lecture video on YouTube.</sub> | `exam_night` | 26:32 · 2026-10-16 | [Source #1363](https://t.me/systmic198/1363) |
 | **[Genitourinary, exam night quick revision](https://www.youtube.com/watch?v=_ecrrX3qkjM)**<br><sub>Dr. Eman Khaled lecture video on YouTube.</sub> | `exam_night` | 9:57 · 2026-10-16 | [Source #1363](https://t.me/systmic198/1363) · [Systemic 198 Group #2301](https://t.me/systmic198/2301) |
-| **[Kidney, exam night quick revision](https://www.youtube.com/watch?v=MMMXUZcE1Jg)**<br><sub>Dr. Eman Khaled lecture video on YouTube.</sub> | `exam_night` | 33:16 · 2026-10-16 | [Source #1363](https://t.me/systmic198/1363) · [Systemic 198 Group #2292](https://t.me/systmic198/2292) |
-| **[Liver, exam night quick revision](https://www.youtube.com/watch?v=6p8P_G8sn-M)**<br><sub>Dr. Eman Khaled lecture video on YouTube.</sub> | `exam_night` | 28:43 · 2026-10-16 | [Source #1363](https://t.me/systmic198/1363) |
-| **[GIT Quick Exam Night Revision](https://www.youtube.com/watch?v=oRHqkdNno6Y)**<br><sub>Dr. Eman Khaled lecture video on YouTube.</sub> | `exam_night` | 52:34 · 2026-10-09 | [Source #2085](https://t.me/generalpatheman/2085) · [Systemic 198 Group #1321](https://t.me/systmic198/1321) · [Systemic 198 Group #1363](https://t.me/systmic198/1363) |
-| **[Respiratory Quick Exam Night Revision](https://www.youtube.com/watch?v=gUisr0qzHp0)**<br><sub>Dr. Eman Khaled lecture video on YouTube.</sub> | `exam_night` | 53:06 · 2026-10-05 | [Source #2085](https://t.me/generalpatheman/2085) · [Systemic 198 Group #1363](https://t.me/systmic198/1363) |
 | **[Exam Night Revision — Audio Revision (#1252)](https://t.me/systmic198/1252)**<br><sub>Audio recording shared by Dr. Eman Khaled in Systemic 198 Group.</sub> | `exam_night` | 2026-09-29 | [Source #1252](https://t.me/systmic198/1252) |
 | **[Exam Night Revision — Audio Revision (#1253)](https://t.me/systmic198/1253)**<br><sub>Audio recording shared by Dr. Eman Khaled in Systemic 198 Group.</sub> | `exam_night` | 2026-09-29 | [Source #1253](https://t.me/systmic198/1253) |
 | **[Exam Night Revision — Audio Revision (#1233)](https://t.me/systmic198/1233)**<br><sub>Audio recording shared by Dr. Eman Khaled in Systemic 198 Group.</sub> | `exam_night` | 2026-09-27 | [Source #1233](https://t.me/systmic198/1233) |

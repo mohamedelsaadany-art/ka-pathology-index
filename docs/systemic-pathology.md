@@ -94,12 +94,6 @@ _Glomerulonephritis, nephritic & nephrotic syndromes, tubulointerstitial disease
 | **[Nephrotic Syndrome, Chronic GN, ATI- Renal- Dr Eman khalid](https://www.youtube.com/watch?v=kn1zlB9EwOY)**<br><sub>Listed as: Nephrotic Syndrome, Chronic GN, ATI</sub> | `youtube` | 1:26:18 · 2025-10-23 | [Source #868](https://t.me/generalpatheman/868) · [Systemic 198 Group #1324](https://t.me/systmic198/1324) |
 | **[Introduction to GN, mechanism of GN, nephritic syndrome](https://www.youtube.com/watch?v=2zzB96SloNk)**<br><sub>Dr. Eman Khaled lecture video on YouTube.</sub> | `youtube` | 2:12:21 · 2025-10-21 | [Source #868](https://t.me/generalpatheman/868) · [Systemic 198 Group #1324](https://t.me/systmic198/1324) |
 
-### Renal Notes (1)
-
-| Title & Context | Type | Details | Links |
-| :--- | :--- | :--- | :--- |
-| **[Kidney gu](https://t.me/generalpatheman/1279)**<br><sub>Downloadable study file shared by Dr. Eman Khaled.</sub> | `pdf` | 1.1 MB · 2025-12-21 | [Source #1279](https://t.me/generalpatheman/1279) |
-
 ## Female Genital Tract & Breast
 
 _Cervix, endometrium, myometrium, ovary, pregnancy disorders, vulva/vagina, and breast pathology._
