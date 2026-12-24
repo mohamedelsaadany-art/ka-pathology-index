@@ -10,6 +10,6 @@ Generated: `2026-12-21` · Instructor: **Dr. Eman Khaled, MD (SYMPHONY OF PINK A
 | **General Pathology (2nd Year · 208 & 210)** | 5 | 72 | [general-pathology.md](general-pathology.md) |
 | **Systemic Pathology (3rd Year · Module 310)** | 7 | 61 | [systemic-pathology.md](systemic-pathology.md) |
 | **Practical Pathology (Slides, Jars & Atlases)** | 3 | 99 | [practical.md](practical.md) |
-| **Revisions, Crash Courses & Exam Night** | 3 | 144 | [revisions.md](revisions.md) |
+| **Revisions, Crash Courses & Exam Night** | 3 | 141 | [revisions.md](revisions.md) |
 | **Books, Notes, Whiteboards & Q&A Banks** | 3 | 109 | [books-files.md](books-files.md) |
 | **Voice Notes, Schedules & Extras** | 3 | 56 | [community-extras.md](community-extras.md) |
