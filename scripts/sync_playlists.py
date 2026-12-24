@@ -17,6 +17,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
+from removed import REMOVED_VIDEOS
+
 CHANNEL = "https://www.youtube.com/@basicpathologydr.emankhali3617"
 OUT = Path(__file__).resolve().parents[1] / "site" / "src" / "data" / "playlists.json"
 HEADERS = {
@@ -137,7 +139,7 @@ def playlist_videos(playlist_id: str) -> tuple[list[dict], int, bool]:
                 continue
             clock = next((b["text"] for b in find(v, "thumbnailBadgeViewModel") if re.fullmatch(r"[\d:]+", b.get("text", ""))), "0")
             videos.setdefault(v["contentId"], {"id": v["contentId"], "title": title, "seconds": seconds(clock)})
-    return list(videos.values()), hidden, own
+    return [v for v in videos.values() if v["id"] not in REMOVED_VIDEOS], hidden, own
 
 
 def main() -> int:

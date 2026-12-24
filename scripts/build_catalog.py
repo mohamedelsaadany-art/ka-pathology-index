@@ -23,6 +23,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+from removed import clean
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
 OUT_DIR = ROOT / "site" / "src" / "data"
@@ -97,15 +99,6 @@ def extract_yt_pl(url: str) -> str | None:
                 return pl
     return None
 
-
-# Taken off the site on request. Kept here so a new sync does not bring them back.
-REMOVED_IDS: set[str] = {
-    "doc-generalpatheman-1279",  # Kidney gu (PDF)
-    "yt-MMMXUZcE1Jg",  # Kidney, exam night quick revision
-    "yt-6p8P_G8sn-M",  # Liver, exam night quick revision
-    "yt-oRHqkdNno6Y",  # GIT Quick Exam Night Revision
-    "yt-gUisr0qzHp0",  # Respiratory Quick Exam Night Revision
-}
 
 EMANBOOK_TITLES: dict[str, tuple[str, str]] = {
     "46": ("Dr. Eman's Systemic Pathology Book — Part 1 (2027)", "Official 2027 edition of Systemic Pathology textbook, Part 1."),
@@ -1344,7 +1337,7 @@ def main() -> None:
     # -----------------------------------------------------------------------
     # 6. Assemble hierarchical Track -> Module -> Section tree
     # -----------------------------------------------------------------------
-    items[:] = [it for it in items if it["id"] not in REMOVED_IDS]
+    items[:] = clean(items)
     tracks_out: list[dict[str, Any]] = []
     for td in TRACK_DEFS:
         modules_out: list[dict[str, Any]] = []

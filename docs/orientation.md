@@ -63,7 +63,7 @@ _Complete ordered playlists from SYMPHONY OF PINK AND PURPLE — expand any play
 | **[208 EOM Revision](https://www.youtube.com/playlist?list=PLHM_2KJJH34HSnVVZOF8OLRV-L7vkVcXq)**<br><sub>Includes: General pathology Revision for MCQ, Part 1, General pathology Revision for MCQ, Part 2, General pathology exam night Revision for mcq (+1 more)</sub> | `playlist` | 12h 51m total · 4 vids · 2026-04-28 | [Source #1842](https://t.me/generalpatheman/1842) · [Original Telegram Post](https://t.me/generalpatheman/1842) |
 | **[CVS](https://www.youtube.com/playlist?list=PLHM_2KJJH34H3ef-RfzNnLZx4VFKGxGjd)**<br><sub>Includes: Blood 1, Blood vessels 2, Cardio part 1 (+8 more)</sub> | `playlist` | 6h 32m total · 11 vids · 2026-05-08 | [Source #1859](https://t.me/generalpatheman/1859) · [Original Telegram Post](https://t.me/generalpatheman/1859) |
 | **[Exam Night Playlist](https://www.youtube.com/playlist?list=PLHM_2KJJH34Hk2YOUVQ5Nmkg5eMafpUKH)**<br><sub>Includes: Bone FINAL Revision Dr Eman Khaled 24-25, Female FINAL Revision Dr Eman Khaled 24-25, Renal FINAL Revision Dr Eman Khaled 24-25 (+7 more)</sub> | `playlist` | 10h 6m total · 10 vids · 2025-12-20 | [Source #1255](https://t.me/generalpatheman/1255) · [Original Telegram Post](https://t.me/generalpatheman/1255) |
-| **[Exam Night Quick Recordings](https://www.youtube.com/playlist?list=PLU9EI4oLDHG4)**<br><sub>Includes: Respiratory quick night exam revision to the point, GIT quick exam night revision, Liver, exam night quick revision (+4 more)</sub> | `playlist` | 3h 36m total · 7 vids · 2026-10-05 | [Source #1307](https://t.me/systmic198/1307) · [Original Telegram Post](https://t.me/systmic198/1307) |
+| **[Exam Night Quick Recordings](https://www.youtube.com/playlist?list=PLU9EI4oLDHG4)**<br><sub>Includes: Respiratory quick night exam revision to the point, GIT quick exam night revision, Liver, exam night quick revision (+4 more)</sub> | `playlist` | 3h 36m total · 2026-10-05 | [Source #1307](https://t.me/systmic198/1307) · [Original Telegram Post](https://t.me/systmic198/1307) |
 | **[General pathology 2025](https://www.youtube.com/playlist?list=PLHM_2KJJH34HXwp2TaYPjFlheJk-KkecL)**<br><sub>Includes: Inflammation part 1 Dr Eman Khaled 24-25, Inflammation part 2 Dr Eman Khaled 24-25, Inflammation part 3 Dr Eman khaled 24-25 (+28 more)</sub> | `playlist` | 45h 39m total · 31 vids · 2025-05-25 | [Source #579](https://t.me/generalpatheman/579) · [Original Telegram Post](https://t.me/generalpatheman/579) |
 | **[General Pathology 2026](https://www.youtube.com/playlist?list=PLHM_2KJJH34Ex1xAM67U8YPAT8SubLmHx)**<br><sub>Includes: General Pathology Inflammation 1st lecture (2026), General Pathology Inflammation 2nd lecture (2026), General Pathology Inflammation 3rd and final lecture + revision o…</sub> | `playlist` | 41h 0m total · 28 vids · 2026-03-14 | [Source #1675](https://t.me/generalpatheman/1675) · [Original Telegram Post](https://t.me/generalpatheman/1675) |
 | **[General Pathology Crash Course 2026](https://www.youtube.com/playlist?list=PLHM_2KJJH34HBQebZtFuUVpImLSvR7iho)**<br><sub>Includes: Neoplasia 1 crash course, 2026.</sub> | `playlist` | 1h 47m total · 1 vids · 2026-04-12 | [Source #1796](https://t.me/generalpatheman/1796) · [Original Telegram Post](https://t.me/generalpatheman/1796) |
@@ -114,18 +114,6 @@ _Complete ordered playlists from SYMPHONY OF PINK AND PURPLE — expand any play
 8. [Skin and soft tissue, Genitourinary, gall bladder peritoneum and pancreas, crash course](https://www.youtube.com/watch?v=lvRk2nIjX4I) (1:46:00)
 9. [1# Respiratory System Bubble By Dr. Eman Khaled](https://www.youtube.com/watch?v=JeQzccOzoKg) (1:54:18)
 10. [last pre final exam systemic revision](https://www.youtube.com/watch?v=tIa4kUhq_Vc) (2:25:50)
-
-</details>
-
-<details><summary>Playlist breakdown: Exam Night Quick Recordings (7 lectures)</summary>
-
-1. [Respiratory quick night exam revision to the point](https://www.youtube.com/watch?v=gUisr0qzHp0) (53:06)
-2. [GIT quick exam night revision](https://www.youtube.com/watch?v=oRHqkdNno6Y) (52:34)
-3. [Liver, exam night quick revision](https://www.youtube.com/watch?v=6p8P_G8sn-M) (28:44)
-4. [Genitourinary,  exam night quick revision](https://www.youtube.com/watch?v=_ecrrX3qkjM) (9:57)
-5. [Female, exam night quick revision](https://www.youtube.com/watch?v=l9PlxAU0CQI) (26:32)
-6. [Breast, exam night quick revision](https://www.youtube.com/watch?v=SGm_q4JOh6w) (12:40)
-7. [Kidney, exam night quick revision](https://www.youtube.com/watch?v=MMMXUZcE1Jg) (33:16)
 
 </details>
 

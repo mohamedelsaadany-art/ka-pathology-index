@@ -8,15 +8,12 @@ Rapid reviews, full organ-system revisions, crash courses, MCQ marathons, and la
 
 _High-yield night-before videos, quick recordings, and live Dec 2026 MCQ revision sessions._
 
-### Exam Night & Quick Revisions (23)
+### Exam Night & Quick Revisions (20)
 
 | Title & Context | Type | Details | Links |
 | :--- | :--- | :--- | :--- |
 | **[Exam Night MCQ Revision — Bone, Joint, Endocrine, Lymphoid & CNS](https://www.youtube.com/watch?v=GIRFySYZYEA)**<br><sub>Dr. Eman Khaled lecture video on YouTube.</sub> | `exam_night` | 1:42:02 · 2026-12-18 | [Source #2322](https://t.me/systmic198/2322) |
 | **[Exam Night MCQ Revision — Female, Breast, Skin & Soft Tissue](https://www.youtube.com/watch?v=oOiRO623-GE)**<br><sub>Dr. Eman Khaled lecture video on YouTube.</sub> | `exam_night` | 1:46:20 · 2026-12-17 | [Source #2268](https://t.me/systmic198/2268) |
-| **[Breast, exam night quick revision](https://www.youtube.com/watch?v=SGm_q4JOh6w)**<br><sub>Dr. Eman Khaled lecture video on YouTube.</sub> | `exam_night` | 12:39 · 2026-10-16 | [Source #1363](https://t.me/systmic198/1363) |
-| **[Female, exam night quick revision](https://www.youtube.com/watch?v=l9PlxAU0CQI)**<br><sub>Dr. Eman Khaled lecture video on YouTube.</sub> | `exam_night` | 26:32 · 2026-10-16 | [Source #1363](https://t.me/systmic198/1363) |
-| **[Genitourinary, exam night quick revision](https://www.youtube.com/watch?v=_ecrrX3qkjM)**<br><sub>Dr. Eman Khaled lecture video on YouTube.</sub> | `exam_night` | 9:57 · 2026-10-16 | [Source #1363](https://t.me/systmic198/1363) · [Systemic 198 Group #2301](https://t.me/systmic198/2301) |
 | **[Exam Night Revision — Audio Revision (#1252)](https://t.me/systmic198/1252)**<br><sub>Audio recording shared by Dr. Eman Khaled in Systemic 198 Group.</sub> | `exam_night` | 2026-09-29 | [Source #1252](https://t.me/systmic198/1252) |
 | **[Exam Night Revision — Audio Revision (#1253)](https://t.me/systmic198/1253)**<br><sub>Audio recording shared by Dr. Eman Khaled in Systemic 198 Group.</sub> | `exam_night` | 2026-09-29 | [Source #1253](https://t.me/systmic198/1253) |
 | **[Exam Night Revision — Audio Revision (#1233)](https://t.me/systmic198/1233)**<br><sub>Audio recording shared by Dr. Eman Khaled in Systemic 198 Group.</sub> | `exam_night` | 2026-09-27 | [Source #1233](https://t.me/systmic198/1233) |
